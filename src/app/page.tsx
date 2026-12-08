@@ -79,7 +79,7 @@ export default function HomePage() {
       </main>
 
       <footer className="bg-white border-t border-slate-200 py-6 px-4 text-center text-xs text-slate-500">
-        © 2026 {siteConfig.brandName}. All rights reserved. • Online Home Tuition for Classes 6th–10th.
+        © 2026 {siteConfig.brandName}. All rights reserved. • Online Home Tuition for Classes 1st–10th.
       </footer>
     </div>
   );

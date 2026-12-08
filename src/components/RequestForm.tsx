@@ -7,10 +7,10 @@ import { siteConfig } from "@/config/siteConfig";
 export default function RequestForm() {
   const [studentName, setStudentName] = useState("");
   const [parentPhone, setParentPhone] = useState("");
-  const [studentClass, setStudentClass] = useState<string>("8th");
+  const [studentClass, setStudentClass] = useState<string>("5th");
   const [board, setBoard] = useState<string>("CBSE");
   const [medium, setMedium] = useState<string>("English Medium");
-  const [selectedSubject, setSelectedSubject] = useState<string>("Both (Maths & Science)");
+  const [selectedSubject, setSelectedSubject] = useState<string>("All Subjects (Classes 1st–5th)");
   const [preferredTime, setPreferredTime] = useState<string>("Flexible Timings");
   const [city, setCity] = useState("");
   const [notes, setNotes] = useState("");
@@ -18,6 +18,17 @@ export default function RequestForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+
+  // Auto-suggest appropriate subject when parent clicks a class
+  const handleClassSelect = (cls: string) => {
+    setStudentClass(cls);
+    const primaryClasses = ["1st", "2nd", "3rd", "4th", "5th"];
+    if (primaryClasses.includes(cls)) {
+      setSelectedSubject("All Subjects (Classes 1st–5th)");
+    } else if (selectedSubject === "All Subjects (Classes 1st–5th)") {
+      setSelectedSubject("Both (Maths & Science)");
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -150,18 +161,18 @@ export default function RequestForm() {
           />
         </div>
 
-        {/* Class Selection Pills */}
+        {/* Class Selection Pills (1st to 10th in clean 2 rows of 5) */}
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-            Select Class *
+            Select Class (1st to 10th) *
           </label>
           <div className="grid grid-cols-5 gap-2">
             {siteConfig.classes.map((cls) => (
               <button
                 key={cls}
                 type="button"
-                onClick={() => setStudentClass(cls)}
-                className={`py-2 rounded-xl text-xs sm:text-sm font-semibold border transition ${
+                onClick={() => handleClassSelect(cls)}
+                className={`py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer ${
                   studentClass === cls
                     ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
                     : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
@@ -215,13 +226,13 @@ export default function RequestForm() {
           <label className="block text-xs font-semibold text-slate-700 mb-1.5">
             Subject Required *
           </label>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {siteConfig.subjects.map((sub) => (
               <button
                 key={sub}
                 type="button"
                 onClick={() => setSelectedSubject(sub)}
-                className={`py-2 px-2.5 rounded-xl text-xs font-semibold border transition text-center ${
+                className={`py-2 px-2.5 rounded-xl text-xs font-semibold border transition text-center cursor-pointer ${
                   selectedSubject === sub
                     ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
                     : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
@@ -274,7 +285,7 @@ export default function RequestForm() {
           </label>
           <textarea
             rows={2}
-            placeholder="e.g., Need help with Maths basics, Board exam preparation..."
+            placeholder="e.g., Need help with basics, homework support, exam preparation..."
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
