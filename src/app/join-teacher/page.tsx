@@ -16,6 +16,10 @@ const subjectChoices = [
   "All Subjects (Classes 1st–5th)",
   "Mathematics",
   "Science",
+  "English",
+  "Hindi",
+  "Social Science",
+  "Computer / Coding (Python, Java, C)",
 ];
 
 export default function JoinTeacherPage() {

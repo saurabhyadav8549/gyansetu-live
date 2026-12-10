@@ -32,11 +32,13 @@ const statusColors: Record<LeadStatus, string> = {
 };
 
 const subjectOptions = [
+  "All Subjects (Classes 1st–5th)",
   "Mathematics",
   "Science",
-  "All Subjects (Classes 1st–5th)",
   "English",
+  "Hindi",
   "Social Science",
+  "Computer / Coding (Python, Java, C)",
 ];
 
 export default function AdminDashboard() {
