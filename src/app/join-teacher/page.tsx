@@ -32,6 +32,7 @@ export default function JoinTeacherPage() {
   const [medium, setMedium] = useState<string>("Bilingual (English + Hindi)");
   const [city, setCity] = useState("");
   const [teachingMode, setTeachingMode] = useState("Online Live Only");
+  const [teacherAddress, setTeacherAddress] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -67,7 +68,11 @@ export default function JoinTeacherPage() {
           classes: selectedClasses,
           subjects: selectedSubjects,
           medium,
-          city: siteConfig.enableOfflineTuition ? `${city} (${teachingMode})` : city,
+          city: siteConfig.enableOfflineTuition
+            ? teachingMode !== "Online Live Only" && teacherAddress.trim()
+              ? `${city} — ${teacherAddress.trim()} (${teachingMode})`
+              : `${city} (${teachingMode})`
+            : city,
         }),
       });
 
@@ -300,6 +305,21 @@ export default function JoinTeacherPage() {
                         </button>
                       ))}
                     </div>
+                    {teachingMode !== "Online Live Only" && (
+                      <div className="mt-3">
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          Current Locality / Full Address (For Nearby Home Tuition Matching) *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="e.g., Lanka, Sigra, DDU Nagar, Chandauli Bazar..."
+                          value={teacherAddress}
+                          onChange={(e) => setTeacherAddress(e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        />
+                      </div>
+                    )}
                   </div>
                 )}
 
