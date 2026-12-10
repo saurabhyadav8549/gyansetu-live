@@ -24,6 +24,24 @@ export interface Teacher {
   admin_notes: string | null;
 }
 
+export interface LeadAssignment {
+  id: string;
+  created_at: string;
+  lead_id: string;
+  teacher_id: string;
+  subject: string;
+  demo_assigned_at: string;
+  demo_outcome: DemoOutcome;
+  final_enrolled_at: string | null;
+  meet_link: string | null;
+  teacher_remarks: string | null;
+  teachers?: {
+    id: string;
+    name: string;
+    phone: string;
+  } | null;
+}
+
 export interface TuitionLead {
   id: string;
   created_at: string;
@@ -37,17 +55,7 @@ export interface TuitionLead {
   city: string;
   notes: string | null;
   status: LeadStatus;
-  assigned_teacher_id: string | null;
-  demo_assigned_at: string | null;
-  demo_outcome: DemoOutcome;
-  final_enrolled_at: string | null;
-  meet_link: string | null;
-  teacher_remarks: string | null;
-  teachers?: {
-    id: string;
-    name: string;
-    phone: string;
-  } | null;
+  lead_assignments?: LeadAssignment[];
 }
 
 export interface CreateLeadPayload {

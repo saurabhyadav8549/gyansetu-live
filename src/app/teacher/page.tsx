@@ -15,21 +15,24 @@ import {
   ArrowLeft,
 } from "lucide-react";
 
-interface AssignedStudent {
+interface AssignmentItem {
   id: string;
-  student_name: string;
-  student_class: string;
-  board: string;
-  medium: string;
-  subjects: string[];
-  preferred_time: string;
-  city: string;
-  notes: string | null;
-  demo_assigned_at: string | null;
+  subject: string;
+  demo_assigned_at: string;
   demo_outcome: "Pending Demo" | "Confirmed" | "Not Confirmed";
   final_enrolled_at: string | null;
   meet_link: string | null;
   teacher_remarks: string | null;
+  tuition_leads: {
+    id: string;
+    student_name: string;
+    student_class: string;
+    board: string;
+    medium: string;
+    preferred_time: string;
+    city: string;
+    notes: string | null;
+  } | null;
 }
 
 interface TeacherProfile {
@@ -37,8 +40,6 @@ interface TeacherProfile {
   name: string;
   phone: string;
   qualification: string;
-  subjects: string[];
-  classes: string[];
 }
 
 export default function TeacherPortalPage() {
@@ -46,7 +47,7 @@ export default function TeacherPortalPage() {
   const [pin, setPin] = useState("");
   const [authenticated, setAuthenticated] = useState(false);
   const [teacher, setTeacher] = useState<TeacherProfile | null>(null);
-  const [students, setStudents] = useState<AssignedStudent[]>([]);
+  const [assignments, setAssignments] = useState<AssignmentItem[]>([]);
   const [remarksMap, setRemarksMap] = useState<Record<string, string>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -73,11 +74,11 @@ export default function TeacherPortalPage() {
       }
 
       setTeacher(data.teacher);
-      const list: AssignedStudent[] = data.students || [];
-      setStudents(list);
+      const list: AssignmentItem[] = data.assignments || [];
+      setAssignments(list);
       const initialRemarks: Record<string, string> = {};
-      list.forEach((s) => {
-        initialRemarks[s.id] = s.teacher_remarks || "";
+      list.forEach((a) => {
+        initialRemarks[a.id] = a.teacher_remarks || "";
       });
       setRemarksMap(initialRemarks);
       setAuthenticated(true);
@@ -110,12 +111,12 @@ export default function TeacherPortalPage() {
     sessionStorage.removeItem("gyansetu_teacher_pin");
     setAuthenticated(false);
     setTeacher(null);
-    setStudents([]);
+    setAssignments([]);
     setPin("");
   };
 
-  const handleSaveRemarks = async (leadId: string) => {
-    setSavingId(leadId);
+  const handleSaveRemarks = async (assignmentId: string) => {
+    setSavingId(assignmentId);
     try {
       const res = await fetch("/api/teacher/portal", {
         method: "PATCH",
@@ -125,8 +126,8 @@ export default function TeacherPortalPage() {
           "x-teacher-pin": pin,
         },
         body: JSON.stringify({
-          lead_id: leadId,
-          teacher_remarks: remarksMap[leadId] || "",
+          assignment_id: assignmentId,
+          teacher_remarks: remarksMap[assignmentId] || "",
         }),
       });
       if (res.ok) {
@@ -224,7 +225,7 @@ export default function TeacherPortalPage() {
               Welcome, {teacher?.name}
             </h1>
             <p className="text-xs text-slate-500">
-              {teacher?.qualification} • Assigned Students: {students.length}
+              {teacher?.qualification} • Assigned Classes: {assignments.length}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -247,104 +248,111 @@ export default function TeacherPortalPage() {
       </header>
 
       <main className="max-w-5xl mx-auto px-4 py-6 space-y-4">
-        {students.length === 0 ? (
+        {assignments.length === 0 ? (
           <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">
             No students assigned to you yet. Admin will assign demo classes shortly.
           </div>
         ) : (
-          students.map((st) => (
-            <div
-              key={st.id}
-              className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-bold text-slate-900 text-lg">
-                      {st.student_name}
-                    </h2>
-                    <span className="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-xs font-bold">
-                      Class {st.student_class} • {st.board}
-                    </span>
+          assignments.map((item) => {
+            const st = item.tuition_leads;
+            if (!st) return null;
 
-                    {st.demo_outcome === "Confirmed" && (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> Confirmed Regular Class
+            return (
+              <div
+                key={item.id}
+                className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="font-bold text-slate-900 text-lg">
+                        {st.student_name}
+                      </h2>
+                      <span className="px-2.5 py-0.5 rounded-md bg-indigo-600 text-white text-xs font-bold">
+                        Subject: {item.subject}
                       </span>
-                    )}
-                    {st.demo_outcome === "Pending Demo" && (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
-                        <Clock className="w-3.5 h-3.5" /> Demo Scheduled
+                      <span className="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-xs font-bold">
+                        Class {st.student_class} • {st.board}
                       </span>
-                    )}
-                    {st.demo_outcome === "Not Confirmed" && (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 text-xs font-bold">
-                        <XCircle className="w-3.5 h-3.5" /> Demo Not Confirmed
-                      </span>
-                    )}
-                  </div>
 
-                  <p className="text-xs text-slate-600 mt-1">
-                    <strong>Subjects:</strong> {st.subjects.join(", ")} •{" "}
-                    <strong>Medium:</strong> {st.medium} •{" "}
-                    <strong>Preferred Time:</strong> {st.preferred_time}
-                  </p>
+                      {item.demo_outcome === "Confirmed" && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                          <CheckCircle2 className="w-3.5 h-3.5" /> Confirmed Regular Class
+                        </span>
+                      )}
+                      {item.demo_outcome === "Pending Demo" && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+                          <Clock className="w-3.5 h-3.5" /> Demo Scheduled
+                        </span>
+                      )}
+                      {item.demo_outcome === "Not Confirmed" && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 text-xs font-bold">
+                          <XCircle className="w-3.5 h-3.5" /> Demo Not Confirmed
+                        </span>
+                      )}
+                    </div>
 
-                  <div className="flex flex-wrap items-center gap-4 mt-2 text-xs text-slate-500">
-                    <span className="inline-flex items-center gap-1">
-                      <Calendar className="w-3.5 h-3.5 text-indigo-600" />
-                      Demo Assigned: <strong className="text-slate-800">{formatDate(st.demo_assigned_at)}</strong>
-                    </span>
-                    {st.final_enrolled_at && (
+                    <p className="text-xs text-slate-600 mt-1">
+                      <strong>Medium:</strong> {st.medium} •{" "}
+                      <strong>Preferred Time:</strong> {st.preferred_time}
+                    </p>
+
+                    <div className="flex flex-wrap items-center gap-4 mt-2 text-xs text-slate-500">
                       <span className="inline-flex items-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                        Final Class Started: <strong className="text-emerald-800">{formatDate(st.final_enrolled_at)}</strong>
+                        <Calendar className="w-3.5 h-3.5 text-indigo-600" />
+                        Demo Assigned: <strong className="text-slate-800">{formatDate(item.demo_assigned_at)}</strong>
                       </span>
-                    )}
+                      {item.final_enrolled_at && (
+                        <span className="inline-flex items-center gap-1">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                          Final Class Started: <strong className="text-emerald-800">{formatDate(item.final_enrolled_at)}</strong>
+                        </span>
+                      )}
+                    </div>
                   </div>
+
+                  {item.meet_link && (
+                    <a
+                      href={item.meet_link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs shrink-0"
+                    >
+                      <Video className="w-4 h-4" />
+                      <span>Join Live Class</span>
+                    </a>
+                  )}
                 </div>
 
-                {st.meet_link && (
-                  <a
-                    href={st.meet_link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs shrink-0"
-                  >
-                    <Video className="w-4 h-4" />
-                    <span>Join Live Class</span>
-                  </a>
+                {st.notes && (
+                  <p className="text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-100 text-slate-700">
+                    <strong>Student Goal:</strong> {st.notes}
+                  </p>
                 )}
-              </div>
 
-              {st.notes && (
-                <p className="text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-100 text-slate-700">
-                  <strong>Student Goal:</strong> {st.notes}
-                </p>
-              )}
-
-              <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
-                <input
-                  type="text"
-                  placeholder="Write demo feedback or today's topic covered for Admin..."
-                  value={remarksMap[st.id] || ""}
-                  onChange={(e) =>
-                    setRemarksMap({ ...remarksMap, [st.id]: e.target.value })
-                  }
-                  className="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                />
-                <button
-                  type="button"
-                  disabled={savingId === st.id}
-                  onClick={() => handleSaveRemarks(st.id)}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer"
-                >
-                  <Save className="w-3.5 h-3.5" />
-                  <span>{savingId === st.id ? "Saving..." : "Save Feedback"}</span>
-                </button>
+                <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    placeholder="Write demo feedback or today's topic covered for Admin..."
+                    value={remarksMap[item.id] || ""}
+                    onChange={(e) =>
+                      setRemarksMap({ ...remarksMap, [item.id]: e.target.value })
+                    }
+                    className="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  <button
+                    type="button"
+                    disabled={savingId === item.id}
+                    onClick={() => handleSaveRemarks(item.id)}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer"
+                  >
+                    <Save className="w-3.5 h-3.5" />
+                    <span>{savingId === item.id ? "Saving..." : "Save Feedback"}</span>
+                  </button>
+                </div>
               </div>
-            </div>
-          ))
+            );
+          })
         )}
       </main>
     </div>
