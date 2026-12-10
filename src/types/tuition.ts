@@ -49,3 +49,15 @@ export interface TuitionLead {
     phone: string;
   } | null;
 }
+
+export interface CreateLeadPayload {
+  student_name: string;
+  parent_phone: string;
+  student_class: string;
+  board: string;
+  medium: string;
+  subjects: string[];
+  preferred_time?: string;
+  city: string;
+  notes?: string;
+}
