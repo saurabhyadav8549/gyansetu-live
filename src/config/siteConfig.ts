@@ -12,7 +12,10 @@ export const siteConfig = {
   pricingCard: {
     badge: "Flexible Monthly Plans",
     title: "2-Day Free 1-on-1 Trial Class",
+    headline: "2-Day Free 1-on-1 Trial Class",
     subtitle:
+      "Experience our teaching quality first. Discuss customized monthly fee plans directly with our academic coordinator after your demo.",
+    subtext:
       "Experience our teaching quality first. Discuss customized monthly fee plans directly with our academic coordinator after your demo.",
     highlights: [
       "100% Personal 1-on-1 Live Attention",
