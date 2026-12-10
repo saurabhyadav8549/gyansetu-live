@@ -31,6 +31,7 @@ export default function JoinTeacherPage() {
   const [selectedSubjects, setSelectedSubjects] = useState<string[]>(["Mathematics"]);
   const [medium, setMedium] = useState<string>("Bilingual (English + Hindi)");
   const [city, setCity] = useState("");
+  const [teachingMode, setTeachingMode] = useState("Online Live Only");
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -66,7 +67,7 @@ export default function JoinTeacherPage() {
           classes: selectedClasses,
           subjects: selectedSubjects,
           medium,
-          city,
+          city: siteConfig.enableOfflineTuition ? `${city} (${teachingMode})` : city,
         }),
       });
 
@@ -276,6 +277,31 @@ export default function JoinTeacherPage() {
                     />
                   </div>
                 </div>
+
+                {siteConfig.enableOfflineTuition && (
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      Preferred Teaching Mode *
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {["Online Live Only", "Offline Home Visit", "Both (Online + Offline)"].map((mOpt) => (
+                        <button
+                          key={mOpt}
+                          type="button"
+                          onClick={() => setTeachingMode(mOpt)}
+                          className={[
+                            "py-2 px-2.5 rounded-xl text-xs font-semibold border transition cursor-pointer text-center",
+                            teachingMode === mOpt
+                              ? "bg-indigo-600 text-white border-indigo-600"
+                              : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100",
+                          ].join(" ")}
+                        >
+                          {mOpt}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 <button
                   type="submit"

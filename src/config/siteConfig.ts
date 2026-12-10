@@ -1,6 +1,8 @@
 export const siteConfig = {
   brandName: "GyanSetu Live",
-  tagline: "1-on-1 Live Online Home Tuition",
+  tagline: "1-on-1 Live Online & Home Tuition",
+  enableOfflineTuition: true,
+  offlineServiceAreas: "Varanasi, DDU Nagar (Mughalsarai) & Chandauli",
   whatsappNumber: "919876543210",
   heroBadge: "Classes 1st to 10th • CBSE • ICSE • State Boards",
   demoBadge: "2-Day Free 1-on-1 Demo Class • No Advance Fee",
