@@ -3,11 +3,40 @@ export const siteConfig = {
   tagline: "1-on-1 Live Online Home Tuition",
   whatsappNumber: "919876543210",
   heroBadge: "Classes 1st to 10th • CBSE • ICSE • State Boards",
+  demoBadge: "2-Day Free 1-on-1 Demo Class • No Advance Fee",
   heroTitle: "Personal 1-on-1 Online Home Tuition That Builds Real Confidence",
   heroSubtitle:
     "Dedicated live teachers for Classes 1st–5th (All Subjects) and Classes 6th–10th (Maths, Science, English, Hindi, Social Science & Computer / Coding). Start with a 2-Day Free Demo Class before deciding.",
   ctaPrimary: "Book 2-Day Free Demo",
   ctaSecondary: "Chat on WhatsApp",
+  pricingCard: {
+    badge: "Flexible Monthly Plans",
+    title: "2-Day Free 1-on-1 Trial Class",
+    subtitle:
+      "Experience our teaching quality first. Discuss customized monthly fee plans directly with our academic coordinator after your demo.",
+    highlights: [
+      "100% Personal 1-on-1 Live Attention",
+      "CBSE, ICSE & State Board Specialists",
+      "Regular Parent Progress & Test Updates",
+    ],
+  },
+  features: [
+    {
+      title: "1-on-1 Personal Attention",
+      description:
+        "No crowded group batches. Every class is dedicated exclusively to your child's pace and doubts.",
+    },
+    {
+      title: "Verified Subject Experts",
+      description:
+        "Experienced tutors for Primary All-Subjects, Maths, Science, English, Hindi, SST & Coding.",
+    },
+    {
+      title: "2-Day Free Trial First",
+      description:
+        "Book a free 2-day demo session with zero advance payment before enrolling.",
+    },
+  ],
   classes: [
     "1st",
     "2nd",
