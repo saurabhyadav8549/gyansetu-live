@@ -34,37 +34,14 @@ const quickQuestions = [
 function getBotReply(query: string): Omit<ChatMessage, "id" | "sender"> {
   const q = query.toLowerCase();
 
-  if (q.includes("fee") || q.includes("price") || q.includes("charge") || q.includes("cost") || q.includes("paise") || q.includes("kitna")) {
-    return {
-      text: "We believe you should experience the teaching quality first! There is zero advance fee. Monthly plans depend on the student's class, board, and subjects, and our academic coordinator discusses customized fee options directly with you after your 2-Day Free Demo Class.",
-      action: {
-        label: "Book 2-Day Free Demo",
-        href: "/#demo-form",
-      },
-    };
-  }
-
-  if (q.includes("demo") || q.includes("trial") || q.includes("free") || q.includes("book")) {
-    return {
-      text: "Booking is super simple! Fill out the 2-Day Free Demo form with your child's class and subjects. Our coordinator will arrange a personalized 1-on-1 live trial session on Google Meet at your preferred evening or afternoon slot.",
-      action: {
-        label: "Fill Free Demo Form",
-        href: "/#demo-form",
-      },
-    };
-  }
-
-  if (q.includes("tutor") || q.includes("teacher") || q.includes("job") || q.includes("apply") || q.includes("join") || q.includes("padhana")) {
-    return {
-      text: "Want to teach 1-on-1 live classes from home? Click below to submit your qualification, subjects, and teaching experience. Once verified by our team, you will receive your Tutor Portal Login PIN.",
-      action: {
-        label: "Apply as a Tutor",
-        href: "/join-teacher",
-      },
-    };
-  }
-
-  if (q.includes("change") || q.includes("replace") || q.includes("pasand") || q.includes("understand") || q.includes("quality")) {
+  // 1. Check tutor replacement / change FIRST (before generic "tutor" keyword)
+  if (
+    q.includes("change") ||
+    q.includes("replace") ||
+    q.includes("pasand") ||
+    q.includes("understand") ||
+    q.includes("satisfied")
+  ) {
     return {
       text: "Your child's comfort comes first. If you are not satisfied during or after the 2-day demo—or even later—we provide a free tutor replacement with zero extra charges.",
       action: {
@@ -75,7 +52,71 @@ function getBotReply(query: string): Omit<ChatMessage, "id" | "sender"> {
     };
   }
 
-  if (q.includes("class") || q.includes("subject") || q.includes("board") || q.includes("cbse") || q.includes("icse") || q.includes("computer") || q.includes("python") || q.includes("java") || q.includes("math") || q.includes("science")) {
+  // 2. Fees / Pricing
+  if (
+    q.includes("fee") ||
+    q.includes("price") ||
+    q.includes("charge") ||
+    q.includes("cost") ||
+    q.includes("paise") ||
+    q.includes("kitna")
+  ) {
+    return {
+      text: "We believe you should experience the teaching quality first! There is zero advance fee. Monthly plans depend on the student's class, board, and subjects, and our academic coordinator discusses customized fee options directly with you after your 2-Day Free Demo Class.",
+      action: {
+        label: "Book 2-Day Free Demo",
+        href: "/#demo-form",
+      },
+    };
+  }
+
+  // 3. Free Demo Booking
+  if (
+    q.includes("demo") ||
+    q.includes("trial") ||
+    q.includes("free") ||
+    q.includes("book")
+  ) {
+    return {
+      text: "Booking is super simple! Fill out the 2-Day Free Demo form with your child's class and subjects. Our coordinator will arrange a personalized 1-on-1 live trial session on Google Meet at your preferred evening or afternoon slot.",
+      action: {
+        label: "Fill Free Demo Form",
+        href: "/#demo-form",
+      },
+    };
+  }
+
+  // 4. Join / Apply as Tutor
+  if (
+    q.includes("tutor") ||
+    q.includes("teacher") ||
+    q.includes("job") ||
+    q.includes("apply") ||
+    q.includes("join") ||
+    q.includes("padhana")
+  ) {
+    return {
+      text: "Want to teach 1-on-1 live classes from home? Click below to submit your qualification, subjects, and teaching experience. Once verified by our team, you will receive your Tutor Portal Login PIN.",
+      action: {
+        label: "Apply as a Tutor",
+        href: "/join-teacher",
+      },
+    };
+  }
+
+  // 5. Classes, Boards & Subjects
+  if (
+    q.includes("class") ||
+    q.includes("subject") ||
+    q.includes("board") ||
+    q.includes("cbse") ||
+    q.includes("icse") ||
+    q.includes("computer") ||
+    q.includes("python") ||
+    q.includes("java") ||
+    q.includes("math") ||
+    q.includes("science")
+  ) {
     return {
       text: "We cover Classes 1st to 10th across CBSE, ICSE, UP Board & State Boards:\n• Classes 1st–5th: All Subjects (Maths, Science, English, Hindi, Computer)\n• Classes 6th–10th: Maths, Science, English, Hindi, Social Science & Computer / Coding (Python, Java, C).",
       action: {
@@ -85,7 +126,15 @@ function getBotReply(query: string): Omit<ChatMessage, "id" | "sender"> {
     };
   }
 
-  if (q.includes("time") || q.includes("timing") || q.includes("slot") || q.includes("meet") || q.includes("zoom") || q.includes("online")) {
+  // 6. Timing & Platform
+  if (
+    q.includes("time") ||
+    q.includes("timing") ||
+    q.includes("slot") ||
+    q.includes("meet") ||
+    q.includes("zoom") ||
+    q.includes("online")
+  ) {
     return {
       text: "All classes are 100% live 1-on-1 sessions via Google Meet. You can choose Morning (7–10 AM), Afternoon (3–5 PM), Evening (5–8 PM), or Night (8–10 PM) slots based on your child's school schedule.",
       action: {
@@ -112,7 +161,10 @@ export default function HelpChatbot() {
     {
       id: "welcome",
       sender: "bot",
-      text: "Hi! 👋 Welcome to " + siteConfig.brandName + ". How can I help you with 1-on-1 online home tuition today?",
+      text:
+        "Hi! 👋 Welcome to " +
+        siteConfig.brandName +
+        ". How can I help you with 1-on-1 online home tuition today?",
     },
   ]);
 
@@ -153,10 +205,8 @@ export default function HelpChatbot() {
 
   return (
     <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end">
-      {/* Chat Window */}
       {isOpen && (
         <div className="mb-3 w-[340px] sm:w-[370px] bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[520px]">
-          {/* Header */}
           <div className="bg-indigo-600 text-white px-4 py-3.5 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center">
@@ -181,7 +231,6 @@ export default function HelpChatbot() {
             </button>
           </div>
 
-          {/* Messages Area */}
           <div className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50 max-h-[310px]">
             {messages.map((msg) => (
               <div
@@ -233,7 +282,6 @@ export default function HelpChatbot() {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Quick Question Chips */}
           <div className="px-3 py-2 bg-white border-t border-slate-100 flex gap-1.5 overflow-x-auto">
             {quickQuestions.map((q) => (
               <button
@@ -247,7 +295,6 @@ export default function HelpChatbot() {
             ))}
           </div>
 
-          {/* Text Input */}
           <form
             onSubmit={handleFormSubmit}
             className="p-2.5 bg-white border-t border-slate-200 flex items-center gap-2"
@@ -270,7 +317,6 @@ export default function HelpChatbot() {
         </div>
       )}
 
-      {/* Floating Toggle Button */}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
