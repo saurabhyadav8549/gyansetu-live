@@ -326,7 +326,7 @@ export default function TeacherPortalPage() {
 
                 {st.notes && (
                   <p className="text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-100 text-slate-700">
-                    <strong>Student Goal:</strong> {st.notes}
+                    <strong>Class Mode & Location:</strong> {st.notes}
                   </p>
                 )}
 
