@@ -26,7 +26,7 @@ export default function JoinTeacherPage() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [qualification, setQualification] = useState("");
-  const [experience: `${experience} [Slots: ${availableSlots.join(", ")}]`, setExperience] = useState("");
+  const [experience, setExperience] = useState("");
   const [selectedClasses, setSelectedClasses] = useState<string[]>(["Classes 6th–8th (Middle)"]);
   const [selectedSubjects, setSelectedSubjects] = useState<string[]>(["Mathematics"]);
   const [medium, setMedium] = useState<string>("Bilingual (English + Hindi)");
@@ -82,7 +82,7 @@ export default function JoinTeacherPage() {
           name,
           phone,
           qualification,
-          experience,
+          experience: `${experience} [Slots: ${availableSlots.join(", ")}]`,
           classes: selectedClasses,
           subjects: selectedSubjects,
           medium,
