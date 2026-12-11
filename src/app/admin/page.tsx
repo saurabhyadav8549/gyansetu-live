@@ -348,7 +348,14 @@ export default function AdminDashboard() {
   });
 
   if (!authenticated) {
-    return (
+    
+  const extractSlots = (t: any) => {
+    const combined = `${t?.bio || ""} ${t?.experience || ""}`;
+    const match = combined.match(/\[(?:Available )?Slots:\s*([^\]]+)\]/i);
+    return match ? ` | ⏰ ${match[1].trim()}` : "";
+  };
+
+  return (
       <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
         <div className="max-w-sm w-full bg-white rounded-2xl border border-slate-200 shadow-lg p-6 space-y-5">
           <div className="text-center space-y-1.5">

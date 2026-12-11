@@ -26,12 +26,13 @@ export default function JoinTeacherPage() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [qualification, setQualification] = useState("");
-  const [experience, setExperience] = useState("");
+  const [experience: `${experience} [Slots: ${availableSlots.join(", ")}]`, setExperience] = useState("");
   const [selectedClasses, setSelectedClasses] = useState<string[]>(["Classes 6th–8th (Middle)"]);
   const [selectedSubjects, setSelectedSubjects] = useState<string[]>(["Mathematics"]);
   const [medium, setMedium] = useState<string>("Bilingual (English + Hindi)");
   const [city, setCity] = useState("");
   const [teachingMode, setTeachingMode] = useState("Online Live Only");
+  const [availableSlots, setAvailableSlots] = useState<string[]>(["Evening (5:30 PM – 7:30 PM)"]);
   const [teacherAddress, setTeacherAddress] = useState("");
 
   const [loading, setLoading] = useState(false);
@@ -43,6 +44,23 @@ export default function JoinTeacherPage() {
       setList(list.filter((i) => i !== item));
     } else {
       setList([...list, item]);
+    }
+  };
+
+  const timeSlotOptions = [
+    "Afternoon (3:30 PM – 5:30 PM)",
+    "Evening (5:30 PM – 7:30 PM)",
+    "Night (7:30 PM – 9:30 PM)",
+    "Early Morning (6:00 AM – 7:15 AM)",
+  ];
+
+  const toggleSlot = (slot: string) => {
+    if (availableSlots.includes(slot)) {
+      if (availableSlots.length > 1) {
+        setAvailableSlots(availableSlots.filter((s) => s !== slot));
+      }
+    } else {
+      setAvailableSlots([...availableSlots, slot]);
     }
   };
 
@@ -85,6 +103,13 @@ export default function JoinTeacherPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  
+  const extractSlots = (t: any) => {
+    const combined = `${t?.bio || ""} ${t?.experience || ""}`;
+    const match = combined.match(/\[(?:Available )?Slots:\s*([^\]]+)\]/i);
+    return match ? ` | ⏰ ${match[1].trim()}` : "";
   };
 
   return (
@@ -322,6 +347,32 @@ export default function JoinTeacherPage() {
                     )}
                   </div>
                 )}
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Available Teaching Time Slots * (Select all that apply)
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {timeSlotOptions.map((slot) => {
+                      const active = availableSlots.includes(slot);
+                      return (
+                        <button
+                          key={slot}
+                          type="button"
+                          onClick={() => toggleSlot(slot)}
+                          className={[
+                            "py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer text-center",
+                            active
+                              ? "bg-indigo-600 text-white border-indigo-600"
+                              : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100",
+                          ].join(" ")}
+                        >
+                          {slot}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
                 <button
                   type="submit"
