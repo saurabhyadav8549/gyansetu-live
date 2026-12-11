@@ -51,36 +51,8 @@ export default function AdminDashboard() {
   const [tutorSubTab, setTutorSubTab] = useState<"existing" | "pending">("existing");
 
   const [leads, setLeads] = useState<TuitionLead[]>([]);
-    const [studentTab, setStudentTab] = useState<"new" | "demo" | "active">("new");
-
-  const newRequests = (leads || []).filter((l: any) => !l.status || l.status === "new");
-  const demoStudents = (leads || []).filter((l: any) => l.status === "contacted" || l.status === "demo_scheduled");
-  const enrolledStudents = (leads || []).filter((l: any) => l.status === "enrolled" || l.status === "active");
-
-  const visibleStudents =
-    studentTab === "new"
-      ? newRequests
-      : studentTab === "demo"
-      ? demoStudents
-      : enrolledStudents;
-
-  const changeStudentStage = async (leadId: string, nextStatus: string) => {
-    try {
-      const res = await fetch("/api/admin/leads", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: leadId, status: nextStatus }),
-      });
-      if (res.ok) {
-        setLeads((prev: any[]) =>
-          prev.map((item) => (item.id === leadId ? { ...item, status: nextStatus } : item))
-        );
-      }
-    } catch (err) {
-      console.error("Failed to update student stage:", err);
-    }
-  };
-  const [teachers, setTeachers] = useState<Teacher[]>([]);
+    const [studentTab, setStudentTab] = useState<"requests_scheduled" | "ongoing_demo" | "active_daily">("requests_scheduled");
+const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [pinInputs, setPinInputs] = useState<Record<string, string>>({});
   const [meetInputs, setMeetInputs] = useState<Record<string, string>>({});
 
@@ -360,7 +332,30 @@ export default function AdminDashboard() {
     return list;
   };
 
-  const filteredLeads = leads.filter((lead) => {
+  
+  const tabRequestsScheduled = (leads || []).filter((l: any) => {
+    const st = (l.status || "new").toLowerCase();
+    return st === "new" || st === "contacted" || st === "demo_scheduled";
+  });
+
+  const tabOngoingDemo = (leads || []).filter((l: any) => {
+    const st = (l.status || "").toLowerCase();
+    return st === "demo_ongoing" || st === "ongoing_demo";
+  });
+
+  const tabActiveDaily = (leads || []).filter((l: any) => {
+    const st = (l.status || "").toLowerCase();
+    return st === "enrolled" || st === "active";
+  });
+
+  const currentTabLeads =
+    studentTab === "requests_scheduled"
+      ? tabRequestsScheduled
+      : studentTab === "ongoing_demo"
+      ? tabOngoingDemo
+      : tabActiveDaily;
+
+  const filteredLeads = currentTabLeads.filter((lead) => {
     const matchesStatus = statusFilter === "All" || lead.status === statusFilter;
     const q = searchQuery.toLowerCase();
     const assignedTutorNames = (lead.lead_assignments || [])
@@ -509,22 +504,60 @@ return (
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-medium text-slate-700"
-              >
-                <option value="All">All Statuses</option>
-                {siteConfig.leadStatuses.map((st) => (
-                  <option key={st} value={st}>
-                    {st}
-                  </option>
-                ))}
-              </select>
+              
             </div>
 
             <div className="space-y-4">
-              {filteredLeads.map((lead) => {
+              
+        {/* Clean 3-Stage Student Workflow Tabs */}
+        <div className="flex flex-wrap items-center gap-2 mb-5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200/80">
+          <button
+            type="button"
+            onClick={() => setStudentTab("requests_scheduled")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-2 ${
+              studentTab === "requests_scheduled"
+                ? "bg-white text-indigo-700 shadow-sm border border-slate-200/70"
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <span>📋 Requests &amp; Demo Scheduled</span>
+            <span className="px-2 py-0.5 rounded-full text-[11px] bg-indigo-100 text-indigo-700">
+              {tabRequestsScheduled.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStudentTab("ongoing_demo")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-2 ${
+              studentTab === "ongoing_demo"
+                ? "bg-white text-amber-700 shadow-sm border border-slate-200/70"
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <span>🎯 Ongoing Demo</span>
+            <span className="px-2 py-0.5 rounded-full text-[11px] bg-amber-100 text-amber-800">
+              {tabOngoingDemo.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStudentTab("active_daily")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-2 ${
+              studentTab === "active_daily"
+                ? "bg-white text-emerald-700 shadow-sm border border-slate-200/70"
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <span>🎓 Active / Daily Classes</span>
+            <span className="px-2 py-0.5 rounded-full text-[11px] bg-emerald-100 text-emerald-800">
+              {tabActiveDaily.length}
+            </span>
+          </button>
+        </div>
+
+        {filteredLeads.map((lead) => {
                 const assignments = lead.lead_assignments || [];
 
                 return (
@@ -715,40 +748,7 @@ return (
                                   <Trash2 className="w-4 h-4" />
                                 </button>
                               </div>
-                <div className="flex flex-wrap items-center gap-2 mt-2 pt-2 border-t border-slate-100">
-                  {studentTab === "new" && (
-                    <button
-                      type="button"
-                      onClick={() => changeStudentStage(lead.id, "demo_scheduled")}
-                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-white hover:bg-amber-600 transition cursor-pointer"
-                    >
-                      🎯 Move to Demo Scheduled
-                    </button>
-                  )}
-                  {studentTab === "demo" && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => changeStudentStage(lead.id, "enrolled")}
-                        className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition cursor-pointer"
-                      >
-                        ✅ Confirm Admission
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => changeStudentStage(lead.id, "closed")}
-                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
-                      >
-                        ❌ Drop
-                      </button>
-                    </>
-                  )}
-                  {studentTab === "active" && (
-                    <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      🎓 Active Enrolled Student
-                    </span>
-                  )}
-                </div>
+                
               </div>
                           ))}
                         </div>
