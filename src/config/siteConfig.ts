@@ -3,7 +3,7 @@ export const siteConfig = {
   tagline: "1-on-1 Live Online & Home Tuition",
   enableOfflineTuition: true,
   offlineServiceAreas: "Varanasi, DDU Nagar (Mughalsarai) & Chandauli",
-  whatsappNumber: "919876543210",
+  whatsappNumber: "917991548549",
   heroBadge: "Classes 1st to 10th • CBSE • ICSE • State Boards",
   demoBadge: "2-Day Free 1-on-1 Demo Class • No Advance Fee",
   heroTitle: "Personal 1-on-1 Online Home Tuition That Builds Real Confidence",
