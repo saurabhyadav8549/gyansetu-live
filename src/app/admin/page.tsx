@@ -51,6 +51,35 @@ export default function AdminDashboard() {
   const [tutorSubTab, setTutorSubTab] = useState<"existing" | "pending">("existing");
 
   const [leads, setLeads] = useState<TuitionLead[]>([]);
+    const [studentTab, setStudentTab] = useState<"new" | "demo" | "active">("new");
+
+  const newRequests = (leads || []).filter((l: any) => !l.status || l.status === "new");
+  const demoStudents = (leads || []).filter((l: any) => l.status === "contacted" || l.status === "demo_scheduled");
+  const enrolledStudents = (leads || []).filter((l: any) => l.status === "enrolled" || l.status === "active");
+
+  const visibleStudents =
+    studentTab === "new"
+      ? newRequests
+      : studentTab === "demo"
+      ? demoStudents
+      : enrolledStudents;
+
+  const changeStudentStage = async (leadId: string, nextStatus: string) => {
+    try {
+      const res = await fetch("/api/admin/leads", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: leadId, status: nextStatus }),
+      });
+      if (res.ok) {
+        setLeads((prev: any[]) =>
+          prev.map((item) => (item.id === leadId ? { ...item, status: nextStatus } : item))
+        );
+      }
+    } catch (err) {
+      console.error("Failed to update student stage:", err);
+    }
+  };
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [pinInputs, setPinInputs] = useState<Record<string, string>>({});
   const [meetInputs, setMeetInputs] = useState<Record<string, string>>({});
@@ -360,8 +389,7 @@ export default function AdminDashboard() {
     const digits = (raw || "").replace(/\D/g, "");
     return digits.length === 10 ? `91${digits}` : digits;
   };
-
-  return (
+return (
       <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
         <div className="max-w-sm w-full bg-white rounded-2xl border border-slate-200 shadow-lg p-6 space-y-5">
           <div className="text-center space-y-1.5">
@@ -687,7 +715,41 @@ export default function AdminDashboard() {
                                   <Trash2 className="w-4 h-4" />
                                 </button>
                               </div>
-                            </div>
+                <div className="flex flex-wrap items-center gap-2 mt-2 pt-2 border-t border-slate-100">
+                  {studentTab === "new" && (
+                    <button
+                      type="button"
+                      onClick={() => changeStudentStage(lead.id, "demo_scheduled")}
+                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-white hover:bg-amber-600 transition cursor-pointer"
+                    >
+                      🎯 Move to Demo Scheduled
+                    </button>
+                  )}
+                  {studentTab === "demo" && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => changeStudentStage(lead.id, "enrolled")}
+                        className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition cursor-pointer"
+                      >
+                        ✅ Confirm Admission
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => changeStudentStage(lead.id, "closed")}
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
+                      >
+                        ❌ Drop
+                      </button>
+                    </>
+                  )}
+                  {studentTab === "active" && (
+                    <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      🎓 Active Enrolled Student
+                    </span>
+                  )}
+                </div>
+              </div>
                           ))}
                         </div>
                       )}
