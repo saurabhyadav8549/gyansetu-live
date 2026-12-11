@@ -16,7 +16,7 @@ export default function RequestForm() {
   const [selectedSubjects, setSelectedSubjects] = useState<string[]>([
     "Mathematics",
   ]);
-  const [preferredTime, setPreferredTime] = useState("Evening (5 PM – 8 PM)");
+  const [preferredTime, setPreferredTime] = useState("Evening (5:30 PM – 7:30 PM)");
   const [city, setCity] = useState("");
   const [homeAddress, setHomeAddress] = useState("");
   const [notes, setNotes] = useState("");
@@ -360,10 +360,10 @@ export default function RequestForm() {
               onChange={(e) => setPreferredTime(e.target.value)}
               className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
-              <option value="Afternoon (3 PM – 5 PM)">Afternoon (3 PM – 5 PM)</option>
-              <option value="Evening (5 PM – 8 PM)">Evening (5 PM – 8 PM)</option>
-              <option value="Night (8 PM – 10 PM)">Night (8 PM – 10 PM)</option>
-              <option value="Morning (7 AM – 10 AM)">Morning (7 AM – 10 AM)</option>
+              <option value="Afternoon (3:30 PM – 5:30 PM)">Afternoon (3:30 PM – 5:30 PM)</option>
+              <option value="Evening (5:30 PM – 7:30 PM)">Evening (5:30 PM – 7:30 PM)</option>
+              <option value="Night (7:30 PM – 9:30 PM)">Night (7:30 PM – 9:30 PM)</option>
+              <option value="Early Morning (6:00 AM – 7:15 AM)">Early Morning (6:00 AM – 7:15 AM)</option>
             </select>
           </div>
         </div>
