@@ -333,19 +333,25 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
   };
 
   
-  const tabRequestsScheduled = (leads || []).filter((l: any) => {
-    const st = (l.status || "new").toLowerCase();
-    return st === "new" || st === "contacted" || st === "demo_scheduled";
-  });
-
   const tabOngoingDemo = (leads || []).filter((l: any) => {
-    const st = (l.status || "").toLowerCase();
+    const st = String(l.status || "").trim().toLowerCase();
     return st === "demo_ongoing" || st === "ongoing_demo";
   });
 
   const tabActiveDaily = (leads || []).filter((l: any) => {
-    const st = (l.status || "").toLowerCase();
+    const st = String(l.status || "").trim().toLowerCase();
     return st === "enrolled" || st === "active";
+  });
+
+  const tabRequestsScheduled = (leads || []).filter((l: any) => {
+    const st = String(l.status || "new").trim().toLowerCase();
+    return (
+      st !== "demo_ongoing" &&
+      st !== "ongoing_demo" &&
+      st !== "enrolled" &&
+      st !== "active" &&
+      st !== "closed"
+    );
   });
 
   const currentTabLeads =
@@ -355,20 +361,19 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
       ? tabOngoingDemo
       : tabActiveDaily;
 
-  const filteredLeads = currentTabLeads.filter((lead) => {
-    const matchesStatus = statusFilter === "All" || lead.status === statusFilter;
-    const q = searchQuery.toLowerCase();
-    const assignedTutorNames = (lead.lead_assignments || [])
-      .map((a) => a.teachers?.name || "")
-      .join(" ")
-      .toLowerCase();
-
-    const matchesSearch =
-      lead.student_name.toLowerCase().includes(q) ||
-      lead.parent_phone.includes(q) ||
-      lead.city.toLowerCase().includes(q) ||
-      assignedTutorNames.includes(q);
-    return matchesStatus && matchesSearch;
+  const filteredLeads = currentTabLeads.filter((lead: any) => {
+    const q = (typeof searchQuery !== "undefined" ? searchQuery : "").trim().toLowerCase();
+    if (!q) return true;
+    const assignedText = Array.isArray(lead.assignments)
+      ? lead.assignments.map((a: any) => a?.teacher?.name || "").join(" ").toLowerCase()
+      : "";
+    return (
+      String(lead.student_name || "").toLowerCase().includes(q) ||
+      String(lead.parent_phone || "").toLowerCase().includes(q) ||
+      String(lead.city || "").toLowerCase().includes(q) ||
+      String(lead.class_grade || "").toLowerCase().includes(q) ||
+      assignedText.includes(q)
+    );
   });
 
   if (!authenticated) {
