@@ -69,6 +69,7 @@ export const siteConfig = {
     "New",
     "Contacted",
     "Demo Scheduled",
+    "Demo Ongoing",
     "Enrolled",
     "Closed",
   ] as const,

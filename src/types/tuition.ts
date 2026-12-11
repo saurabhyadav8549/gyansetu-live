@@ -1,7 +1,7 @@
 export type LeadStatus =
   | "New"
   | "Contacted"
-  | "Demo Scheduled"
+  | "Demo Scheduled" | "Demo Ongoing"
   | "Enrolled"
   | "Closed";
 

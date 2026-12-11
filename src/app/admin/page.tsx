@@ -27,6 +27,7 @@ const statusColors: Record<LeadStatus, string> = {
   New: "bg-blue-100 text-blue-800 border-blue-200",
   Contacted: "bg-amber-100 text-amber-800 border-amber-200",
   "Demo Scheduled": "bg-purple-100 text-purple-800 border-purple-200",
+  "Demo Ongoing": "bg-orange-100 text-orange-800 border-orange-200",
   Enrolled: "bg-emerald-100 text-emerald-800 border-emerald-200",
   Closed: "bg-slate-100 text-slate-600 border-slate-200",
 };
@@ -333,49 +334,7 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
   };
 
   
-  const tabOngoingDemo = (leads || []).filter((l: any) => {
-    const st = String(l.status || "").trim().toLowerCase();
-    return st === "demo_ongoing" || st === "ongoing_demo";
-  });
-
-  const tabActiveDaily = (leads || []).filter((l: any) => {
-    const st = String(l.status || "").trim().toLowerCase();
-    return st === "enrolled" || st === "active";
-  });
-
-  const tabRequestsScheduled = (leads || []).filter((l: any) => {
-    const st = String(l.status || "new").trim().toLowerCase();
-    return (
-      st !== "demo_ongoing" &&
-      st !== "ongoing_demo" &&
-      st !== "enrolled" &&
-      st !== "active" &&
-      st !== "closed"
-    );
-  });
-
-  const currentTabLeads =
-    studentTab === "requests_scheduled"
-      ? tabRequestsScheduled
-      : studentTab === "ongoing_demo"
-      ? tabOngoingDemo
-      : tabActiveDaily;
-
-  const filteredLeads = currentTabLeads.filter((lead: any) => {
-    const q = (typeof searchQuery !== "undefined" ? searchQuery : "").trim().toLowerCase();
-    if (!q) return true;
-    const assignedText = Array.isArray(lead.assignments)
-      ? lead.assignments.map((a: any) => a?.teacher?.name || "").join(" ").toLowerCase()
-      : "";
-    return (
-      String(lead.student_name || "").toLowerCase().includes(q) ||
-      String(lead.parent_phone || "").toLowerCase().includes(q) ||
-      String(lead.city || "").toLowerCase().includes(q) ||
-      String(lead.class_grade || "").toLowerCase().includes(q) ||
-      assignedText.includes(q)
-    );
-  });
-
+  
   if (!authenticated) {
     
   const extractSlots = (t: any) => {
@@ -433,6 +392,36 @@ return (
       </div>
     );
   }
+
+
+  const tabRequestsScheduled = (leads || []).filter((l) =>
+    ["New", "Contacted", "Demo Scheduled"].includes(l.status)
+  );
+  const tabOngoingDemo = (leads || []).filter((l) => l.status === "Demo Ongoing");
+  const tabActiveDaily = (leads || []).filter((l) => l.status === "Enrolled");
+
+  const currentTabLeads =
+    studentTab === "requests_scheduled"
+      ? tabRequestsScheduled
+      : studentTab === "ongoing_demo"
+      ? tabOngoingDemo
+      : tabActiveDaily;
+
+  const filteredLeads = currentTabLeads.filter((lead) => {
+    const q = (typeof searchQuery !== "undefined" ? searchQuery : "").trim().toLowerCase();
+    if (!q) return true;
+    const assignedText = (lead.lead_assignments || [])
+      .map((a) => a.teachers?.name || "")
+      .join(" ")
+      .toLowerCase();
+    return (
+      String((lead as any).student_name || "").toLowerCase().includes(q) ||
+      String((lead as any).parent_phone || "").toLowerCase().includes(q) ||
+      String((lead as any).city || "").toLowerCase().includes(q) ||
+      String((lead as any).class_grade || (lead as any).student_class || "").toLowerCase().includes(q) ||
+      assignedText.includes(q)
+    );
+  });
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -619,6 +608,27 @@ return (
                           <MessageCircle className="w-4 h-4" />
                           <span>WhatsApp Parent</span>
                         </a>
+
+                        {lead.status !== "Demo Ongoing" && lead.status !== "Enrolled" && lead.status !== "Closed" && (
+                          <button
+                            type="button"
+                            onClick={() => updateLeadStatus(lead.id, "Demo Ongoing")}
+                            className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition cursor-pointer shadow-xs"
+                          >
+                            ▶ Start Demo
+                          </button>
+                        )}
+
+                        {lead.status === "Demo Ongoing" && (
+                          <button
+                            type="button"
+                            onClick={() => updateLeadStatus(lead.id, "Enrolled")}
+                            className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition cursor-pointer shadow-xs"
+                          >
+                            ✅ Confirm Admission
+                          </button>
+                        )}
+
 
                         <select
                           value={lead.status}
@@ -858,7 +868,7 @@ return (
                   existingTeachers.map((t) => {
                     const assignedStudents = getTeacherStudents(t.id);
 
-                    return (
+  return (
                       <div
                         key={t.id}
                         className={[
