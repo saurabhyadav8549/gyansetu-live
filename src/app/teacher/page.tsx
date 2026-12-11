@@ -330,14 +330,61 @@ export default function TeacherPortalPage() {
                   </p>
                 )}
 
-                <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
+                <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+                  <select
+                    value={
+                      (remarksMap[item.id] || "").startsWith("Demo Done - Not Interested for Regular Classes")
+                        ? "Demo Done - Not Interested for Regular Classes"
+                        : (remarksMap[item.id] || "").startsWith("Demo Done - Interested for Regular Classes")
+                        ? "Demo Done - Interested for Regular Classes"
+                        : ""
+                    }
+                    onChange={(e) => {
+                      const choice = e.target.value;
+                      const currentNote = (remarksMap[item.id] || "")
+                        .replace(/^Demo Done - (Not )?Interested for Regular Classes(s*|s*)?/, "")
+                        .trim();
+                      const combined = choice
+                        ? currentNote
+                          ? `${choice} | ${currentNote}`
+                          : choice
+                        : currentNote;
+                      setRemarksMap({ ...remarksMap, [item.id]: combined });
+                    }}
+                    className="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  >
+                    <option value="">Select Demo Report...</option>
+                    <option value="Demo Done - Interested for Regular Classes">
+                      Demo Done - Interested for Regular Classes
+                    </option>
+                    <option value="Demo Done - Not Interested for Regular Classes">
+                      Demo Done - Not Interested for Regular Classes
+                    </option>
+                  </select>
                   <input
                     type="text"
-                    placeholder="Write demo feedback or today's topic covered for Admin..."
-                    value={remarksMap[item.id] || ""}
-                    onChange={(e) =>
-                      setRemarksMap({ ...remarksMap, [item.id]: e.target.value })
-                    }
+                    placeholder="Optional short note for Admin..."
+                    value={(remarksMap[item.id] || "")
+                      .replace(/^Demo Done - (Not )?Interested for Regular Classes(s*|s*)?/, "")
+                      .trim()}
+                    onChange={(e) => {
+                      const note = e.target.value;
+                      const existingChoice = (remarksMap[item.id] || "").startsWith(
+                        "Demo Done - Not Interested for Regular Classes"
+                      )
+                        ? "Demo Done - Not Interested for Regular Classes"
+                        : (remarksMap[item.id] || "").startsWith(
+                            "Demo Done - Interested for Regular Classes"
+                          )
+                        ? "Demo Done - Interested for Regular Classes"
+                        : "";
+                      const combined = existingChoice
+                        ? note.trim()
+                          ? `${existingChoice} | ${note}`
+                          : existingChoice
+                        : note;
+                      setRemarksMap({ ...remarksMap, [item.id]: combined });
+                    }}
                     className="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                   <button
@@ -347,7 +394,7 @@ export default function TeacherPortalPage() {
                     className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer"
                   >
                     <Save className="w-3.5 h-3.5" />
-                    <span>{savingId === item.id ? "Saving..." : "Save Feedback"}</span>
+                    <span>{savingId === item.id ? "Saving..." : "Submit Report"}</span>
                   </button>
                 </div>
               </div>

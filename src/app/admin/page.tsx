@@ -682,6 +682,15 @@ return (
                                     <Calendar className="w-3 h-3 text-indigo-600" />
                                     Demo Assigned: <strong>{formatDate(a.demo_assigned_at)}</strong>
                                   </p>
+                                {(a as any).teacher_remarks && (
+                                  <div className={`mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${
+                                    String((a as any).teacher_remarks).includes("Not Interested")
+                                      ? "bg-red-50 text-red-700 border-red-200"
+                                      : "bg-emerald-50 text-emerald-800 border-emerald-200"
+                                  }`}>
+                                    <span>Teacher Report: {(a as any).teacher_remarks}</span>
+                                  </div>
+                                )}
                                   {a.final_enrolled_at && (
                                     <p className="flex items-center gap-1 text-emerald-700 font-semibold">
                                       <CheckCircle2 className="w-3 h-3" />

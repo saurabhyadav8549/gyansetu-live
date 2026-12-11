@@ -93,13 +93,7 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    // If confirmed, also mark parent lead as Enrolled
-    if (demo_outcome === "Confirmed" && data?.lead_id) {
-      await supabaseAdmin
-        .from("tuition_leads")
-        .update({ status: "Enrolled" })
-        .eq("id", data.lead_id);
-    }
+    // Keep student lead status independent so Admin controls tab transitions manually
 
     return NextResponse.json({ assignment: data });
   } catch {
