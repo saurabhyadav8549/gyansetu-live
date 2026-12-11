@@ -355,6 +355,12 @@ export default function AdminDashboard() {
     return match ? ` | ⏰ ${match[1].trim()}` : "";
   };
 
+  
+  const formatWaPhone = (raw: string) => {
+    const digits = (raw || "").replace(/\D/g, "");
+    return digits.length === 10 ? `91${digits}` : digits;
+  };
+
   return (
       <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
         <div className="max-w-sm w-full bg-white rounded-2xl border border-slate-200 shadow-lg p-6 space-y-5">
