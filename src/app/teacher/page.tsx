@@ -19,6 +19,7 @@ interface AssignmentItem {
   id: string;
   subject: string;
   demo_assigned_at: string;
+  demo_date?: string | null;
   demo_outcome: "Pending Demo" | "Confirmed" | "Not Confirmed";
   final_enrolled_at: string | null;
   meet_link: string | null;
@@ -300,7 +301,22 @@ export default function TeacherPortalPage() {
                     <div className="flex flex-wrap items-center gap-4 mt-2 text-xs text-slate-500">
                       <span className="inline-flex items-center gap-1">
                         <Calendar className="w-3.5 h-3.5 text-indigo-600" />
-                        Demo Assigned: <strong className="text-slate-800">{formatDate(item.demo_assigned_at)}</strong>
+                        {item.demo_date ? (
+                          <>
+                            Scheduled Demo Date:{" "}
+                            <strong className="text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
+                              {new Date(item.demo_date + "T00:00:00").toLocaleDateString("en-IN", {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
+                              })}
+                            </strong>
+                          </>
+                        ) : (
+                          <>
+                            Demo Assigned: <strong className="text-slate-800">{formatDate(item.demo_assigned_at)}</strong>
+                          </>
+                        )}
                       </span>
                       {item.final_enrolled_at && (
                         <span className="inline-flex items-center gap-1">

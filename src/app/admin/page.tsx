@@ -59,6 +59,7 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
 
   // New Assignment Form State per Lead
   const [newAssignTeacher, setNewAssignTeacher] = useState<Record<string, string>>({});
+  const [newAssignDate, setNewAssignDate] = useState<Record<string, string>>({});
   const [newAssignSubject, setNewAssignSubject] = useState<Record<string, string>>({});
 
   const [loading, setLoading] = useState(false);
@@ -173,6 +174,7 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
   const handleAddAssignment = async (leadId: string) => {
     const teacherId = newAssignTeacher[leadId];
     const subject = newAssignSubject[leadId] || "Mathematics";
+    const demoDate = newAssignDate[leadId] || new Date().toISOString().split("T")[0];
 
     if (!teacherId) {
       alert("Please select a tutor first.");
@@ -189,6 +191,7 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
         lead_id: leadId,
         teacher_id: teacherId,
         subject,
+        demo_date: demoDate,
       }),
     });
 
@@ -261,6 +264,18 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
     });
   };
 
+  const formatDemoDateDisplay = (raw?: string | null) => {
+    if (!raw) return "";
+    const parts = raw.split("-");
+    if (parts.length === 3) {
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      if (!isNaN(d.getTime())) {
+        return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+      }
+    }
+    return raw;
+  };
+
   const normalizeMeetUrl = (raw?: string | null) => {
     const val = (raw || "").trim();
     if (!val) return "";
@@ -302,9 +317,10 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
       const demoLines = assignments
         .map((a: any) => {
           const tName = a.teacher?.name || a.teachers?.name || "Assigned Tutor";
+          const datePart = a.demo_date ? ` | 📅 Date: ${formatDemoDateDisplay(a.demo_date)}` : "";
           const cleanLink = normalizeMeetUrl(a.meet_link);
           const linkPart = cleanLink ? ` | Link: ${cleanLink}` : " | Home / Online Mode";
-          return `• *${a.subject}*: ${tName}${linkPart}`;
+          return `• *${a.subject}*: ${tName}${datePart}${linkPart}`;
         })
         .join("\n");
 
@@ -743,9 +759,22 @@ return (
                                 </div>
                                 <div className="text-[11px] text-slate-600 space-y-0.5">
                                   <p className="flex items-center gap-1">
-                                    <Calendar className="w-3 h-3 text-indigo-600" />
-                                    Demo Assigned: <strong>{formatDate(a.demo_assigned_at)}</strong>
+                                    <Calendar className="w-3 h-3 text-slate-400" />
+                                    Assigned On: <span>{formatDate(a.demo_assigned_at)}</span>
                                   </p>
+                                  <div className="flex items-center gap-1.5 pt-0.5">
+                                    <span className="text-indigo-700 font-bold">📅 Demo Date:</span>
+                                    <input
+                                      type="date"
+                                      value={a.demo_date || ""}
+                                      onChange={(e) =>
+                                        handleUpdateAssignment(a.id, {
+                                          demo_date: e.target.value,
+                                        })
+                                      }
+                                      className="px-2 py-0.5 rounded border border-indigo-200 bg-indigo-50/70 text-[11px] font-bold text-indigo-900 cursor-pointer"
+                                    />
+                                  </div>
                                 {(a as any).teacher_remarks && (
                                   <div className={`mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${
                                     String((a as any).teacher_remarks).includes("Not Interested")
@@ -882,6 +911,19 @@ return (
                             );
                           })}
                         </select>
+
+                        <input
+                          type="date"
+                          title="Select Demo Date"
+                          value={newAssignDate[lead.id] || new Date().toISOString().split("T")[0]}
+                          onChange={(e) =>
+                            setNewAssignDate({
+                              ...newAssignDate,
+                              [lead.id]: e.target.value,
+                            })
+                          }
+                          className="px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-900 bg-white cursor-pointer"
+                        />
 
                         <button
                           type="button"

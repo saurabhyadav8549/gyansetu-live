@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { lead_id, teacher_id, subject, meet_link } = await req.json();
+    const { lead_id, teacher_id, subject, meet_link, demo_date } = await req.json();
 
     if (!lead_id || !teacher_id || !subject) {
       return NextResponse.json(
@@ -31,6 +31,7 @@ export async function POST(req: NextRequest) {
           teacher_id,
           subject: String(subject).trim(),
           demo_assigned_at: new Date().toISOString(),
+          demo_date: demo_date ? String(demo_date).trim() : null,
           demo_outcome: "Pending Demo",
           meet_link: meet_link ? String(meet_link).trim() : null,
         },
@@ -62,7 +63,7 @@ export async function PATCH(req: NextRequest) {
   }
 
   try {
-    const { id, demo_outcome, meet_link, final_enrolled_at } = await req.json();
+    const { id, demo_outcome, meet_link, final_enrolled_at, demo_date } = await req.json();
     if (!id) {
       return NextResponse.json({ error: "Assignment ID required" }, { status: 400 });
     }
@@ -76,6 +77,10 @@ export async function PATCH(req: NextRequest) {
       } else if (demo_outcome === "Not Confirmed") {
         updates.final_enrolled_at = null;
       }
+    }
+
+    if (demo_date !== undefined) {
+      updates.demo_date = String(demo_date).trim() || null;
     }
 
     if (meet_link !== undefined) {

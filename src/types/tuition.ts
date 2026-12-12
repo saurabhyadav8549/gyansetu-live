@@ -31,6 +31,7 @@ export interface LeadAssignment {
   teacher_id: string;
   subject: string;
   demo_assigned_at: string;
+  demo_date?: string | null;
   demo_outcome: DemoOutcome;
   final_enrolled_at: string | null;
   meet_link: string | null;
