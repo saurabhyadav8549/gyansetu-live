@@ -806,10 +806,14 @@ return (
                           <option value="">-- Select Tutor for this Subject --</option>
                           {activeTeachers.map((t) => {
                             const cityMeta = String(t.city || "").trim();
+                            const expMeta = String((t as any).experience || "");
+                            const slotMatch = expMeta.match(/\[(?:Available )?Slots:\s*([^\]]+)\]/i);
+                            const slotsText = slotMatch ? slotMatch[1].trim() : "";
                             return (
                               <option key={t.id} value={t.id}>
                                 {t.name} ({t.subjects.join(", ")})
-                                {cityMeta ? ` • ${cityMeta}` : ""}
+                                {cityMeta ? ` • 📍 ${cityMeta}` : ""}
+                                {slotsText ? ` • ⏰ ${slotsText}` : ""}
                               </option>
                             );
                           })}
