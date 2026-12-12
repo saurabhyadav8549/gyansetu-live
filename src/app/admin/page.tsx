@@ -805,16 +805,11 @@ return (
                         >
                           <option value="">-- Select Tutor for this Subject --</option>
                           {activeTeachers.map((t) => {
-                            const rawMeta = String((t as any).bio || (t as any).notes || (t as any).availability || "");
-                            const slotMatch = rawMeta.match(/\[Slots:\s*([^\]]+)\]/i);
-                            const areaMatch = rawMeta.match(/Area:\s*([^|\[]+)/i);
-                            const slotsText = slotMatch ? slotMatch[1].trim() : ((t as any).time_slots || "");
-                            const areaText = (t as any).area || (areaMatch ? areaMatch[1].trim() : "");
+                            const cityMeta = String(t.city || "").trim();
                             return (
                               <option key={t.id} value={t.id}>
                                 {t.name} ({t.subjects.join(", ")})
-                                {areaText ? ` • 📍 ${areaText}` : ""}
-                                {slotsText ? ` • ⏰ ${slotsText}` : ""}
+                                {cityMeta ? ` • ${cityMeta}` : ""}
                               </option>
                             );
                           })}
