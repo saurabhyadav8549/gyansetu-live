@@ -754,11 +754,7 @@ return (
                                     Save
                                   </button>
                                 </div>
-                                {a.teacher_remarks && (
-                                  <p className="text-[11px] text-slate-600 mt-1">
-                                    <strong>Tutor Note:</strong> {a.teacher_remarks}
-                                  </p>
-                                )}
+                                
                               </div>
 
                               {/* Remove Assignment Button */}
