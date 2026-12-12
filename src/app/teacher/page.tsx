@@ -313,7 +313,7 @@ export default function TeacherPortalPage() {
 
                   {item.meet_link && (
                     <a
-                      href={item.meet_link}
+                      href={/^https?:\/\//i.test(item.meet_link.trim()) ? item.meet_link.trim() : `https://${item.meet_link.trim()}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs shrink-0"
@@ -324,9 +324,10 @@ export default function TeacherPortalPage() {
                   )}
                 </div>
 
-                {st.notes && (
+                {(st.city || st.notes) && (
                   <p className="text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-100 text-slate-700">
-                    <strong>Class Mode & Location:</strong> {st.notes}
+                    <strong>Location & Mode:</strong> {st.city || "N/A"}
+                    {st.notes ? ` • ${st.notes}` : ""}
                   </p>
                 )}
 

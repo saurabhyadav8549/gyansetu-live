@@ -261,16 +261,28 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
     });
   };
 
+  const normalizeMeetUrl = (raw?: string | null) => {
+    const val = (raw || "").trim();
+    if (!val) return "";
+    return /^https?:\/\//i.test(val) ? val : `https://${val}`;
+  };
+
   const buildWhatsAppLink = (lead: TuitionLead) => {
-    const assignments = Array.isArray((lead as any).assignments) ? (lead as any).assignments : [];
+    const rawAssignments =
+      (lead as any).lead_assignments ||
+      (lead as any).assignments ||
+      (typeof assignmentsByLead !== "undefined" ? (assignmentsByLead as any)[lead.id] : null) ||
+      [];
+    const assignments = Array.isArray(rawAssignments) ? rawAssignments : [];
     const slotTime = lead.preferred_time || "As discussed";
     let msg = "";
 
     if (lead.status === "Enrolled") {
       const tutorLines = assignments
         .map((a: any) => {
-          const tName = a.teacher?.name || "Assigned Tutor";
-          const linkPart = a.meet_link ? ` | Class Link: ${a.meet_link}` : "";
+          const tName = a.teacher?.name || a.teachers?.name || "Assigned Tutor";
+          const cleanLink = normalizeMeetUrl(a.meet_link);
+          const linkPart = cleanLink ? ` | Class Link: ${cleanLink}` : "";
           return `• *${a.subject}*: ${tName}${linkPart}`;
         })
         .join("\n");
@@ -290,8 +302,9 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
     } else if (assignments.length > 0) {
       const demoLines = assignments
         .map((a: any) => {
-          const tName = a.teacher?.name || "Assigned Tutor";
-          const linkPart = a.meet_link ? ` | Link: ${a.meet_link}` : " | Home / Online Mode";
+          const tName = a.teacher?.name || a.teachers?.name || "Assigned Tutor";
+          const cleanLink = normalizeMeetUrl(a.meet_link);
+          const linkPart = cleanLink ? ` | Link: ${cleanLink}` : " | Home / Online Mode";
           return `• *${a.subject}*: ${tName}${linkPart}`;
         })
         .join("\n");
