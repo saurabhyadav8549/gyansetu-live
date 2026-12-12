@@ -262,18 +262,70 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
   };
 
   const buildWhatsAppLink = (lead: TuitionLead) => {
-    const msg =
-      "Hello! Greetings from *" +
-      siteConfig.brandName +
-      "* 👋\n\nWe received your online home tuition request for *" +
-      lead.student_name +
-      "* (Class " +
-      lead.student_class +
-      ", " +
-      lead.board +
-      " - " +
-      lead.subjects.join(", ") +
-      ").\n\nWhen would be a good time to schedule your *2-Day Free 1-on-1 Demo Class*?";
+    const assignments = Array.isArray((lead as any).assignments) ? (lead as any).assignments : [];
+    const slotTime = lead.preferred_time || "As discussed";
+    let msg = "";
+
+    if (lead.status === "Enrolled") {
+      const tutorLines = assignments
+        .map((a: any) => {
+          const tName = a.teacher?.name || "Assigned Tutor";
+          const linkPart = a.meet_link ? ` | Class Link: ${a.meet_link}` : "";
+          return `• *${a.subject}*: ${tName}${linkPart}`;
+        })
+        .join("\n");
+
+      msg =
+        "Hello! Greetings from *" +
+        siteConfig.brandName +
+        "* 🎉\n\nYour admission for *" +
+        lead.student_name +
+        "* (Class " +
+        lead.student_class +
+        ") is *Confirmed & Enrolled*!\n\n" +
+        (tutorLines ? "*Assigned Tutor(s):*\n" + tutorLines + "\n" : "") +
+        "⏰ *Regular Class Time:* " +
+        slotTime +
+        "\n\nThank you for learning with us!";
+    } else if (assignments.length > 0) {
+      const demoLines = assignments
+        .map((a: any) => {
+          const tName = a.teacher?.name || "Assigned Tutor";
+          const linkPart = a.meet_link ? ` | Link: ${a.meet_link}` : " | Home / Online Mode";
+          return `• *${a.subject}*: ${tName}${linkPart}`;
+        })
+        .join("\n");
+
+      msg =
+        "Hello! Greetings from *" +
+        siteConfig.brandName +
+        "* 👋\n\nYour *2-Day Free 1-on-1 Demo Class* for *" +
+        lead.student_name +
+        "* (Class " +
+        lead.student_class +
+        ", " +
+        lead.board +
+        ") has been *Scheduled*!\n\n" +
+        "*Demo Details:*\n" +
+        demoLines +
+        "\n⏰ *Time:* " +
+        slotTime +
+        "\n\nPlease confirm your availability for the demo session.";
+    } else {
+      msg =
+        "Hello! Greetings from *" +
+        siteConfig.brandName +
+        "* 👋\n\nWe received your tuition request for *" +
+        lead.student_name +
+        "* (Class " +
+        lead.student_class +
+        ", " +
+        lead.board +
+        " - " +
+        lead.subjects.join(", ") +
+        ").\n\nWhen would be a good time to schedule your *2-Day Free 1-on-1 Demo Class*?";
+    }
+
     return "https://wa.me/91" + lead.parent_phone + "?text=" + encodeURIComponent(msg);
   };
 
