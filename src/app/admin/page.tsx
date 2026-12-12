@@ -271,7 +271,6 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
     const rawAssignments =
       (lead as any).lead_assignments ||
       (lead as any).assignments ||
-      (typeof assignmentsByLead !== "undefined" ? (assignmentsByLead as any)[lead.id] : null) ||
       [];
     const assignments = Array.isArray(rawAssignments) ? rawAssignments : [];
     const slotTime = lead.preferred_time || "As discussed";
