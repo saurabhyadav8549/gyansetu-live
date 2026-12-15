@@ -10,16 +10,23 @@ const classGroups = [
   "Classes 1st–5th (Primary)",
   "Classes 6th–8th (Middle)",
   "Classes 9th–10th (High School)",
+  "Classes 11th–12th (Senior Secondary)",
 ];
 
 const subjectChoices = [
   "All Subjects (Classes 1st–5th)",
   "Mathematics",
   "Science",
+  "Physics",
+  "Chemistry",
+  "Biology",
   "English",
   "Hindi",
   "Social Science",
-  "Computer / Coding (Python, Java, C)",
+  "Accountancy",
+  "Economics",
+  "Business Studies",
+  "Computer / Coding (Python, Java, C)"
 ];
 
 export default function JoinTeacherPage() {
@@ -155,7 +162,7 @@ export default function JoinTeacherPage() {
                     Apply as an Online Home Tutor
                   </h1>
                   <p className="text-xs sm:text-sm text-slate-500">
-                    Teach 1-on-1 live classes from home for Classes 1st to 10th
+                    Teach 1-on-1 live classes from home for Classes 1st to 12th
                   </p>
                 </div>
               </div>
@@ -233,7 +240,7 @@ export default function JoinTeacherPage() {
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Classes You Can Teach * (Select all that apply)
                   </label>
-                  <div className="grid sm:grid-cols-3 gap-2">
+                  <div className="grid sm:grid-cols-2 gap-2">
                     {classGroups.map((grp) => (
                       <button
                         key={grp}
@@ -256,7 +263,7 @@ export default function JoinTeacherPage() {
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Subjects You Can Teach * (Select all that apply)
                   </label>
-                  <div className="grid sm:grid-cols-3 gap-2">
+                  <div className="grid sm:grid-cols-2 gap-2">
                     {subjectChoices.map((sub) => (
                       <button
                         key={sub}

@@ -118,7 +118,7 @@ function getBotReply(query: string): Omit<ChatMessage, "id" | "sender"> {
     q.includes("science")
   ) {
     return {
-      text: "We cover Classes 1st to 10th across CBSE, ICSE, UP Board & State Boards:\n• Classes 1st–5th: All Subjects (Maths, Science, English, Hindi, Computer)\n• Classes 6th–10th: Maths, Science, English, Hindi, Social Science & Computer / Coding (Python, Java, C).",
+      text: "We cover Classes 1st to 12th across CBSE, ICSE, UP Board & State Boards:\n• Classes 1st–5th: All Subjects (Maths, Science, English, Hindi, Computer)\n• Classes 6th–12th: Maths, Science, Physics, Chemistry, Biology, Accountancy, Economics, English, Hindi, SST & Computer / Coding.",
       action: {
         label: "Select Subjects & Book Demo",
         href: "/#demo-form",
@@ -145,7 +145,7 @@ function getBotReply(query: string): Omit<ChatMessage, "id" | "sender"> {
   }
 
   return {
-    text: "I can help you book a 2-Day Free 1-on-1 Demo Class, check subjects for Classes 1st–10th, or connect directly with our academic coordinator on WhatsApp!",
+    text: "I can help you book a 2-Day Free 1-on-1 Demo Class, check subjects for Classes 1st–12th, or connect directly with our academic coordinator on WhatsApp!",
     action: {
       label: "Chat Directly on WhatsApp",
       href: "https://wa.me/" + siteConfig.whatsappNumber,
@@ -217,7 +217,7 @@ export default function HelpChatbot() {
                   {siteConfig.brandName} Assistant
                 </h3>
                 <p className="text-[11px] text-indigo-100">
-                  Instant Help • Classes 1st–10th
+                  Instant Help • Classes 1st–12th
                 </p>
               </div>
             </div>

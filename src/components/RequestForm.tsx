@@ -38,12 +38,18 @@ export default function RequestForm() {
         "Computer",
       ]
     : [
-        "Mathematics",
-        "Science",
-        "English",
-        "Hindi",
-        "Social Science",
-        "Computer / Coding (Python, Java, C)",
+              "Mathematics",
+              "Science",
+              "Physics",
+              "Chemistry",
+              "Biology",
+              "English",
+              "Hindi",
+              "Social Science",
+              "Accountancy",
+              "Economics",
+              "Business Studies",
+              "Computer / Coding (Python, Java, C)"
       ];
 
   const handleClassChange = (newClass: string) => {
@@ -52,12 +58,18 @@ export default function RequestForm() {
       setSelectedSubjects(["All Subjects (Classes 1st–5th)"]);
     } else {
       const validSenior = [
-        "Mathematics",
-        "Science",
-        "English",
-        "Hindi",
-        "Social Science",
-        "Computer / Coding (Python, Java, C)",
+              "Mathematics",
+              "Science",
+              "Physics",
+              "Chemistry",
+              "Biology",
+              "English",
+              "Hindi",
+              "Social Science",
+              "Accountancy",
+              "Economics",
+              "Business Studies",
+              "Computer / Coding (Python, Java, C)"
       ];
       const filtered = selectedSubjects.filter((s) => validSenior.includes(s));
       setSelectedSubjects(filtered.length > 0 ? filtered : ["Mathematics"]);

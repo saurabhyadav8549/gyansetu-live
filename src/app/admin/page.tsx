@@ -36,10 +36,16 @@ const subjectOptions = [
   "All Subjects (Classes 1st–5th)",
   "Mathematics",
   "Science",
+  "Physics",
+  "Chemistry",
+  "Biology",
   "English",
   "Hindi",
   "Social Science",
-  "Computer / Coding (Python, Java, C)",
+  "Accountancy",
+  "Economics",
+  "Business Studies",
+  "Computer / Coding (Python, Java, C)"
 ];
 
 export default function AdminDashboard() {
