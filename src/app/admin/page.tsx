@@ -282,6 +282,32 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
     return /^https?:\/\//i.test(val) ? val : `https://${val}`;
   };
 
+  const buildSingleTeacherWhatsAppLink = (lead: TuitionLead, a: any) => {
+    const rawPhone = String(a.teachers?.phone || "").replace(/\D/g, "");
+    const phone = rawPhone.length === 10 ? `91${rawPhone}` : rawPhone;
+    const tName = a.teachers?.name || "Sir/Ma'am";
+    const dateLine = a.demo_date
+      ? `📅 *Demo Date:* ${formatDemoDateDisplay(a.demo_date)}\n`
+      : "";
+    const cleanLink = normalizeMeetUrl(a.meet_link);
+    const linkLine = cleanLink ? `🔗 *Live Class Link:* ${cleanLink}\n` : "";
+    const noteLine = lead.notes ? `📝 *Mode / Address:* ${lead.notes}\n` : "";
+
+    const msg =
+      `Namaste *${tName}* Ji! 🙏\n\n` +
+      `Aapko *GyanSetu Live* par ek naya 1-on-1 Demo Class assign kiya gaya hai:\n\n` +
+      `👤 *Student:* ${lead.student_name} (Class ${lead.student_class} • ${lead.board})\n` +
+      `📚 *Subject:* ${a.subject} (${lead.medium})\n` +
+      dateLine +
+      `⏰ *Time Slot:* ${lead.preferred_time}\n` +
+      `📍 *City/Area:* ${lead.city}\n` +
+      noteLine +
+      linkLine +
+      `\nKripya time par class lein aur demo ke baad apne Teacher Portal (https://gyansetu-live.vercel.app/teacher) par *Demo Report* zaroor submit karein. Thank you!`;
+
+    return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+  };
+
   const buildWhatsAppLink = (lead: TuitionLead) => {
     const rawAssignments =
       (lead as any).lead_assignments ||
@@ -850,12 +876,24 @@ return (
                                 
                               </div>
 
-                              {/* Remove Assignment Button */}
-                              <div className="md:col-span-1 flex justify-end">
+                              {/* WhatsApp Teacher & Remove Assignment Buttons */}
+                              <div className="md:col-span-1 flex items-center justify-end gap-1.5">
+                                {a.teachers?.phone && (
+                                  <a
+                                    href={buildSingleTeacherWhatsAppLink(lead, a)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    title="Send Demo Details on WhatsApp to Teacher"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs shrink-0"
+                                  >
+                                    <MessageCircle className="w-3.5 h-3.5" />
+                                    <span className="md:hidden xl:inline">WhatsApp</span>
+                                  </a>
+                                )}
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteAssignment(a.id)}
-                                  className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer"
+                                  className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer shrink-0"
                                   title="Remove Subject Tutor"
                                 >
                                   <Trash2 className="w-4 h-4" />
