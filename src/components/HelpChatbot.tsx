@@ -79,7 +79,7 @@ function getBotReply(query: string): Omit<ChatMessage, "id" | "sender"> {
     (/tutor|teacher|tuition/.test(q) && !/\b(apply|job|vacancy)\b|join as|as a (tutor|teacher)|(tutor|teacher) ban|padhana chaht/.test(q))
   ) {
     return {
-      text: "Booking is super simple! Fill out the 2-Day Free Demo form with your child's class and subjects. Our coordinator will arrange a personalized 1-on-1 trial session (online on Google Meet, or at home in our offline areas) at your preferred slot.",
+      text: "Booking is super simple! Fill out the 2-Day Free Demo form with your child's class and subjects. Our coordinator will arrange a personalized 1-on-1 trial session (online on Google Meet) at your preferred slot.",
       action: {
         label: "Fill Free Demo Form",
         href: "/#demo-form",
@@ -132,7 +132,7 @@ function getBotReply(query: string): Omit<ChatMessage, "id" | "sender"> {
     q.includes("online")
   ) {
     return {
-      text: "Classes are 1-on-1, online via Google Meet or at home in our offline areas. Slots: Early Morning (6:00–7:15 AM), Afternoon (3:30–5:30 PM), Evening (5:30–7:30 PM) or Night (7:30–9:30 PM), based on your child's school schedule.",
+      text: "Classes are 1-on-1, online via Google Meet. Slots: Early Morning (6:00–7:15 AM), Afternoon (3:30–5:30 PM), Evening (5:30–7:30 PM) or Night (7:30–9:30 PM), based on your child's school schedule.",
       action: {
         label: "Choose Preferred Slot",
         href: "/#demo-form",
@@ -160,7 +160,7 @@ export default function HelpChatbot() {
       text:
         "Hi! 👋 Welcome to " +
         siteConfig.brandName +
-        ". How can I help you with 1-on-1 online home tuition today?",
+        ". How can I help you with 1-on-1 online tuition today?",
     },
   ]);
 

@@ -11,9 +11,7 @@ export async function POST(req: NextRequest) {
     }
     await hit(key);
 
-    const body = (await req.json()) as CreateLeadPayload & { tuition_mode?: string; address?: string };
-    const tuition_mode = body.tuition_mode === "Offline Home Tuition" ? "Offline Home Tuition" : "Online Live";
-    const address = tuition_mode === "Offline Home Tuition" ? body.address?.trim().slice(0, 300) || null : null;
+    const body = (await req.json()) as CreateLeadPayload;
 
     // Input Validation
     const student_name = body.student_name?.trim();
@@ -46,8 +44,6 @@ export async function POST(req: NextRequest) {
           preferred_time,
           city,
           notes,
-          tuition_mode,
-          address,
           status: "New",
         },
       ])

@@ -38,9 +38,7 @@ export default function JoinTeacherPage() {
   const [selectedSubjects, setSelectedSubjects] = useState<string[]>(["Mathematics"]);
   const [medium, setMedium] = useState<string>("Bilingual (English + Hindi)");
   const [city, setCity] = useState("");
-  const [teachingMode, setTeachingMode] = useState("Online Live Only");
   const [availableSlots, setAvailableSlots] = useState<string[]>(["Evening (5:30 PM – 7:30 PM)"]);
-  const [teacherAddress, setTeacherAddress] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -94,8 +92,6 @@ export default function JoinTeacherPage() {
           subjects: selectedSubjects,
           medium,
           city,
-          teaching_mode: teachingMode,
-          address: teachingMode !== "Online Live Only" ? teacherAddress : "",
           available_slots: availableSlots,
         }),
       });
@@ -313,46 +309,6 @@ export default function JoinTeacherPage() {
                     />
                   </div>
                 </div>
-
-                {siteConfig.enableOfflineTuition && (
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                      Preferred Teaching Mode *
-                    </label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {["Online Live Only", "Offline Home Visit", "Both (Online + Offline)"].map((mOpt) => (
-                        <button
-                          key={mOpt}
-                          type="button"
-                          onClick={() => setTeachingMode(mOpt)}
-                          className={[
-                            "py-2 px-2.5 rounded-xl text-xs font-semibold border transition cursor-pointer text-center",
-                            teachingMode === mOpt
-                              ? "bg-indigo-600 text-white border-indigo-600"
-                              : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100",
-                          ].join(" ")}
-                        >
-                          {mOpt}
-                        </button>
-                      ))}
-                    </div>
-                    {teachingMode !== "Online Live Only" && (
-                      <div className="mt-3">
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
-                          Current Locality / Full Address (For Nearby Home Tuition Matching) *
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          placeholder="e.g., Lanka, Sigra, DDU Nagar, Chandauli Bazar..."
-                          value={teacherAddress}
-                          onChange={(e) => setTeacherAddress(e.target.value)}
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        />
-                      </div>
-                    )}
-                  </div>
-                )}
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">

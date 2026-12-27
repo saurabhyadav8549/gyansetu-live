@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
   const { data: assignments, error } = await supabaseAdmin
     .from("lead_assignments")
     .select(
-      "id, subject, demo_assigned_at, demo_date, demo_outcome, final_enrolled_at, meet_link, teacher_remarks, tuition_leads(id, student_name, student_class, board, medium, preferred_time, city, notes, tuition_mode, address)"
+      "id, subject, demo_assigned_at, demo_date, demo_outcome, final_enrolled_at, meet_link, teacher_remarks, tuition_leads(id, student_name, student_class, board, medium, preferred_time, city, notes)"
     )
     .eq("teacher_id", teacher.id)
     .order("demo_assigned_at", { ascending: false });

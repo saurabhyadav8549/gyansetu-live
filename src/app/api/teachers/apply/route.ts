@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
     await hit(key);
 
     const body = await req.json();
-    const { name, phone, qualification, experience, subjects, classes, medium, city, teaching_mode, address, available_slots } = body;
+    const { name, phone, qualification, experience, subjects, classes, medium, city, available_slots } = body;
 
     if (!name || !phone || !qualification || !experience || !city) {
       return NextResponse.json({ error: "Please fill all required fields." }, { status: 400 });
@@ -38,8 +38,6 @@ export async function POST(req: NextRequest) {
           classes,
           medium: String(medium || "Bilingual (English + Hindi)").trim(),
           city: String(city).trim(),
-          teaching_mode: String(teaching_mode || "Online Live Only").slice(0, 40),
-          address: String(address || "").trim().slice(0, 300) || null,
           available_slots: Array.isArray(available_slots) ? available_slots.map(String).slice(0, 4) : [],
           status: "Pending",
         },
