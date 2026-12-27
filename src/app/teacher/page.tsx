@@ -133,7 +133,11 @@ export default function TeacherPortalPage() {
       });
       if (res.ok) {
         alert("Class / Demo feedback saved!");
+      } else {
+        alert("Report save nahi hui. Dobara try karein.");
       }
+    } catch {
+      alert("Network error. Report save nahi hui.");
     } finally {
       setSavingId(null);
     }
@@ -359,7 +363,7 @@ export default function TeacherPortalPage() {
                     onChange={(e) => {
                       const choice = e.target.value;
                       const currentNote = (remarksMap[item.id] || "")
-                        .replace(/^Demo Done - (Not )?Interested for Regular Classes(s*|s*)?/, "")
+                        .replace(/^Demo Done - (Not )?Interested for Regular Classes(?:\s*\|\s?)*/, "")
                         .trim();
                       const combined = choice
                         ? currentNote
@@ -382,8 +386,8 @@ export default function TeacherPortalPage() {
                     type="text"
                     placeholder="Optional short note for Admin..."
                     value={(remarksMap[item.id] || "")
-                      .replace(/^Demo Done - (Not )?Interested for Regular Classes(s*|s*)?/, "")
-                      .trim()}
+                      .replace(/^Demo Done - (Not )?Interested for Regular Classes(?:\s*\|\s?)*/, "")
+                      }
                     onChange={(e) => {
                       const note = e.target.value;
                       const existingChoice = (remarksMap[item.id] || "").startsWith(
@@ -396,7 +400,7 @@ export default function TeacherPortalPage() {
                         ? "Demo Done - Interested for Regular Classes"
                         : "";
                       const combined = existingChoice
-                        ? note.trim()
+                        ? note
                           ? `${existingChoice} | ${note}`
                           : existingChoice
                         : note;

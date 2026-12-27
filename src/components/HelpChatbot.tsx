@@ -75,10 +75,11 @@ function getBotReply(query: string): Omit<ChatMessage, "id" | "sender"> {
     q.includes("demo") ||
     q.includes("trial") ||
     q.includes("free") ||
-    q.includes("book")
+    q.includes("book") ||
+    (/tutor|teacher|tuition/.test(q) && !/\b(apply|job|vacancy)\b|join as|as a (tutor|teacher)|(tutor|teacher) ban|padhana chaht/.test(q))
   ) {
     return {
-      text: "Booking is super simple! Fill out the 2-Day Free Demo form with your child's class and subjects. Our coordinator will arrange a personalized 1-on-1 live trial session on Google Meet at your preferred evening or afternoon slot.",
+      text: "Booking is super simple! Fill out the 2-Day Free Demo form with your child's class and subjects. Our coordinator will arrange a personalized 1-on-1 trial session (online on Google Meet, or at home in our offline areas) at your preferred slot.",
       action: {
         label: "Fill Free Demo Form",
         href: "/#demo-form",
@@ -88,12 +89,7 @@ function getBotReply(query: string): Omit<ChatMessage, "id" | "sender"> {
 
   // 4. Join / Apply as Tutor
   if (
-    q.includes("tutor") ||
-    q.includes("teacher") ||
-    q.includes("job") ||
-    q.includes("apply") ||
-    q.includes("join") ||
-    q.includes("padhana")
+    /\b(apply|job|vacancy)\b|join as|as a (tutor|teacher)|(tutor|teacher) ban|padhana chaht/.test(q)
   ) {
     return {
       text: "Want to teach 1-on-1 live classes from home? Click below to submit your qualification, subjects, and teaching experience. Once verified by our team, you will receive your Tutor Portal Login PIN.",
@@ -136,7 +132,7 @@ function getBotReply(query: string): Omit<ChatMessage, "id" | "sender"> {
     q.includes("online")
   ) {
     return {
-      text: "All classes are 100% live 1-on-1 sessions via Google Meet. You can choose Morning (7–10 AM), Afternoon (3–5 PM), Evening (5–8 PM), or Night (8–10 PM) slots based on your child's school schedule.",
+      text: "Classes are 1-on-1, online via Google Meet or at home in our offline areas. Slots: Early Morning (6:00–7:15 AM), Afternoon (3:30–5:30 PM), Evening (5:30–7:30 PM) or Night (7:30–9:30 PM), based on your child's school schedule.",
       action: {
         label: "Choose Preferred Slot",
         href: "/#demo-form",

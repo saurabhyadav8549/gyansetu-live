@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { TuitionLead, LeadStatus, Teacher, DemoOutcome, LeadAssignment } from "@/types/tuition";
 import { siteConfig } from "@/config/siteConfig";
@@ -58,7 +58,7 @@ export default function AdminDashboard() {
   const [tutorSubTab, setTutorSubTab] = useState<"existing" | "pending">("existing");
 
   const [leads, setLeads] = useState<TuitionLead[]>([]);
-    const [studentTab, setStudentTab] = useState<"requests_scheduled" | "ongoing_demo" | "active_daily">("requests_scheduled");
+    const [studentTab, setStudentTab] = useState<"requests_scheduled" | "ongoing_demo" | "active_daily" | "closed">("requests_scheduled");
 const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [pinInputs, setPinInputs] = useState<Record<string, string>>({});
   const [meetInputs, setMeetInputs] = useState<Record<string, string>>({});
@@ -72,6 +72,9 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("All");
+
+  const serverPins = useRef<Record<string, string>>({});
+  const serverMeets = useRef<Record<string, string>>({});
 
   const fetchAllData = useCallback(async (adminPin: string) => {
     setLoading(true);
@@ -95,6 +98,13 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
         return;
       }
 
+      if (!leadsRes.ok || !teachersRes.ok) {
+        const msg = "Server error: data load nahi hua. Aapka data delete nahi hua, dobara try karein.";
+        setError(msg);
+        alert(msg);
+        return;
+      }
+
       const leadsData = await leadsRes.json();
       const teachersData = await teachersRes.json();
 
@@ -108,17 +118,34 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
       fetchedTeachers.forEach((t) => {
         pMap[t.id] = t.pin || "";
       });
-      setPinInputs(pMap);
+      const oldPins = serverPins.current;
+      serverPins.current = pMap;
+      setPinInputs((prev) => {
+        const next = { ...pMap };
+        Object.keys(next).forEach((k) => {
+          if (k in prev && prev[k] !== oldPins[k]) next[k] = prev[k];
+        });
+        return next;
+      });
 
       const mMap: Record<string, string> = {};
       const defaultSubMap: Record<string, string> = {};
       fetchedLeads.forEach((l) => {
-        defaultSubMap[l.id] = l.subjects?.[0] || "Mathematics";
+        const first = l.subjects?.[0] || "Mathematics";
+        defaultSubMap[l.id] = first === "Computer" ? "Computer / Coding (Python, Java, C)" : first;
         (l.lead_assignments || []).forEach((a) => {
           mMap[a.id] = a.meet_link || "";
         });
       });
-      setMeetInputs(mMap);
+      const oldMeets = serverMeets.current;
+      serverMeets.current = mMap;
+      setMeetInputs((prev) => {
+        const next = { ...mMap };
+        Object.keys(next).forEach((k) => {
+          if (k in prev && prev[k] !== oldMeets[k]) next[k] = prev[k];
+        });
+        return next;
+      });
       setNewAssignSubject((prev) => ({ ...defaultSubMap, ...prev }));
 
       setAuthenticated(true);
@@ -164,23 +191,29 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
     if (res.ok) {
       const { lead } = await res.json();
       setLeads((prev) => prev.map((item) => (item.id === lead.id ? lead : item)));
+    } else {
+      alert("Status update nahi hua.");
     }
   };
 
   const handleDeleteLead = async (id: string, name: string) => {
     if (!confirm('Delete student request for "' + name + '"?')) return;
-    setLeads((prev) => prev.filter((l) => l.id !== id));
-    await fetch("/api/admin/leads?id=" + id, {
+    const res = await fetch("/api/admin/leads?id=" + id, {
       method: "DELETE",
       headers: { "x-admin-pin": pin },
-    });
+    }).catch(() => null);
+    if (res?.ok) {
+      setLeads((prev) => prev.filter((l) => l.id !== id));
+    } else {
+      alert("Delete nahi hua. Dobara try karein.");
+    }
   };
 
   // Add Subject-Wise Teacher Assignment
   const handleAddAssignment = async (leadId: string) => {
     const teacherId = newAssignTeacher[leadId];
     const subject = newAssignSubject[leadId] || "Mathematics";
-    const demoDate = newAssignDate[leadId] || new Date().toISOString().split("T")[0];
+    const demoDate = newAssignDate[leadId] || new Date().toLocaleDateString("en-CA");
 
     if (!teacherId) {
       alert("Please select a tutor first.");
@@ -240,6 +273,8 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
     });
     if (res.ok) {
       fetchAllData(pin);
+    } else {
+      alert("Assignment remove nahi hua.");
     }
   };
 
@@ -263,11 +298,15 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
 
   const handleDeleteTeacher = async (id: string, name: string) => {
     if (!confirm('Permanently delete teacher "' + name + '"?')) return;
-    setTeachers((prev) => prev.filter((t) => t.id !== id));
-    await fetch("/api/admin/teachers?id=" + id, {
+    const res = await fetch("/api/admin/teachers?id=" + id, {
       method: "DELETE",
       headers: { "x-admin-pin": pin },
-    });
+    }).catch(() => null);
+    if (res?.ok) {
+      setTeachers((prev) => prev.filter((t) => t.id !== id));
+    } else {
+      alert("Delete nahi hua. Dobara try karein.");
+    }
   };
 
   const formatDemoDateDisplay = (raw?: string | null) => {
@@ -512,12 +551,16 @@ return (
   const tabOngoingDemo = (leads || []).filter((l) => l.status === "Demo Ongoing");
   const tabActiveDaily = (leads || []).filter((l) => l.status === "Enrolled");
 
+  const tabClosed = (leads || []).filter((l) => l.status === "Closed");
+
   const currentTabLeads =
     studentTab === "requests_scheduled"
       ? tabRequestsScheduled
       : studentTab === "ongoing_demo"
       ? tabOngoingDemo
-      : tabActiveDaily;
+      : studentTab === "active_daily"
+      ? tabActiveDaily
+      : tabClosed;
 
   const filteredLeads = currentTabLeads.filter((lead) => {
     const q = (typeof searchQuery !== "undefined" ? searchQuery : "").trim().toLowerCase();
@@ -662,6 +705,16 @@ return (
             </span>
           </button>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setStudentTab("closed")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
+            studentTab === "closed" ? "bg-slate-800 text-white border-slate-800" : "bg-white text-slate-600 border-slate-200"
+          }`}
+        >
+          Closed Requests ({tabClosed.length})
+        </button>
 
         {filteredLeads.map((lead) => {
                 const assignments = lead.lead_assignments || [];
@@ -959,7 +1012,7 @@ return (
                         <input
                           type="date"
                           title="Select Demo Date"
-                          value={newAssignDate[lead.id] || new Date().toISOString().split("T")[0]}
+                          value={newAssignDate[lead.id] || new Date().toLocaleDateString("en-CA")}
                           onChange={(e) =>
                             setNewAssignDate({
                               ...newAssignDate,

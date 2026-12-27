@@ -35,7 +35,7 @@ export default function RequestForm() {
         "Science",
         "English",
         "Hindi",
-        "Computer",
+        "Computer / Coding (Python, Java, C)",
       ]
     : [
               "Mathematics",
