@@ -336,7 +336,11 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
       : "";
     const cleanLink = normalizeMeetUrl(a.meet_link);
     const linkLine = cleanLink ? `🔗 *Live Class Link:* ${cleanLink}\n` : "";
-    const noteLine = lead.notes ? `📝 *Mode / Address:* ${lead.notes}\n` : "";
+    const x = lead as typeof lead & { tuition_mode?: string; address?: string };
+    const noteLine =
+      `🏠 *Mode:* ${x.tuition_mode || "Online Live"}\n` +
+      (x.address ? `📌 *Address:* ${x.address}\n` : "") +
+      (lead.notes ? `📝 *Goal:* ${lead.notes}\n` : "");
 
     const msg =
       `Namaste *${tName}* Ji! 🙏\n\n` +
@@ -756,6 +760,11 @@ return (
                           <strong>Requested:</strong> {formatDate(lead.created_at)}
                         </p>
 
+                        <p className="text-xs text-slate-600">
+                          <strong>Mode:</strong> {(lead as any).tuition_mode || "Online Live"}
+                          {(lead as any).address ? ` • ${(lead as any).address}` : ""}
+                        </p>
+
                         {lead.notes && (
                           <p className="text-xs text-slate-600 bg-slate-50 p-2 rounded-lg border border-slate-100 mt-1">
                             <strong>Parent Note:</strong> {lead.notes}
@@ -996,13 +1005,14 @@ return (
                           <option value="">-- Select Tutor for this Subject --</option>
                           {activeTeachers.map((t) => {
                             const cityMeta = String(t.city || "").trim();
-                            const expMeta = String((t as any).experience || "");
-                            const slotMatch = expMeta.match(/\[(?:Available )?Slots:\s*([^\]]+)\]/i);
-                            const slotsText = slotMatch ? slotMatch[1].trim() : "";
+                            const x = t as typeof t & { teaching_mode?: string; address?: string; available_slots?: string[] };
+                            const slotsText = (x.available_slots || []).join(", ");
                             return (
                               <option key={t.id} value={t.id}>
                                 {t.name} ({t.subjects.join(", ")})
                                 {cityMeta ? ` • 📍 ${cityMeta}` : ""}
+                                {x.address ? `, ${x.address}` : ""}
+                                {x.teaching_mode ? ` • ${x.teaching_mode}` : ""}
                                 {slotsText ? ` • ⏰ ${slotsText}` : ""}
                               </option>
                             );
@@ -1120,6 +1130,8 @@ return (
                             <p className="text-xs text-slate-500">
                               <strong>Phone:</strong> +91 {t.phone} • <strong>City:</strong> {t.city} •{" "}
                               <strong>Medium:</strong> {t.medium}
+                              {" • "}<strong>Mode:</strong> {(t as any).teaching_mode || "—"} {(t as any).address || ""}
+                              {" • "}<strong>Slots:</strong> {((t as any).available_slots || []).join(", ") || "—"}
                             </p>
                           </div>
 
@@ -1269,6 +1281,8 @@ return (
                         <p className="text-xs text-slate-500">
                           <strong>Phone:</strong> +91 {t.phone} • <strong>City:</strong> {t.city} •{" "}
                           <strong>Applied:</strong> {formatDate(t.created_at)}
+                          {" • "}<strong>Mode:</strong> {(t as any).teaching_mode || "—"} {(t as any).address || ""}
+                          {" • "}<strong>Slots:</strong> {((t as any).available_slots || []).join(", ") || "—"}
                         </p>
                       </div>
 

@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { clientKey, tooMany, hit } from "@/lib/rateLimit";
 
 async function authenticateTeacher(req: NextRequest) {
   const phone = req.headers.get("x-teacher-phone")?.replace(/\D/g, "");
   const pin = req.headers.get("x-teacher-pin")?.trim();
   if (!phone || !pin) return null;
+
+  const key = clientKey(req, "teacher");
+  if (await tooMany(key, 10, 15)) return null;
 
   const { data: teacher, error } = await supabaseAdmin
     .from("teachers")
@@ -13,7 +17,10 @@ async function authenticateTeacher(req: NextRequest) {
     .eq("pin", pin)
     .single();
 
-  if (error || !teacher) return null;
+  if (error || !teacher) {
+    await hit(key);
+    return null;
+  }
   return teacher;
 }
 
@@ -32,10 +39,10 @@ export async function GET(req: NextRequest) {
   const { data: assignments, error } = await supabaseAdmin
     .from("lead_assignments")
     .select(
-      "id, subject, demo_assigned_at, demo_date, demo_outcome, final_enrolled_at, meet_link, teacher_remarks, tuition_leads(id, student_name, student_class, board, medium, preferred_time, city, notes)"
+      "id, subject, demo_assigned_at, demo_date, demo_outcome, final_enrolled_at, meet_link, teacher_remarks, tuition_leads(id, student_name, student_class, board, medium, preferred_time, city, notes, tuition_mode, address)"
     )
     .eq("teacher_id", teacher.id)
-    .order("demo_assigned_at, demo_date", { ascending: false });
+    .order("demo_assigned_at", { ascending: false });
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -61,7 +68,7 @@ export async function PATCH(req: NextRequest) {
 
     const { data, error } = await supabaseAdmin
       .from("lead_assignments")
-      .update({ teacher_remarks: String(teacher_remarks || "").trim() })
+      .update({ teacher_remarks: String(teacher_remarks || "").trim().slice(0, 500) })
       .eq("id", assignment_id)
       .eq("teacher_id", teacher.id)
       .select("id, teacher_remarks")

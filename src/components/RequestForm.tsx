@@ -91,13 +91,6 @@ export default function RequestForm() {
     setError(null);
     setLoading(true);
 
-    const modePrefix = isOffline
-      ? "[Mode: Offline Home Tuition] | Address: " + homeAddress.trim()
-      : "[Mode: Online Live 1-on-1]";
-    const combinedNotes = notes.trim()
-      ? modePrefix + " | Goal: " + notes.trim()
-      : modePrefix;
-
     try {
       const res = await fetch("/api/leads", {
         method: "POST",
@@ -110,8 +103,10 @@ export default function RequestForm() {
           medium,
           subjects: selectedSubjects,
           preferred_time: preferredTime,
-          city: isOffline ? city + " (Offline Home)" : city,
-          notes: combinedNotes,
+          city,
+          notes,
+          tuition_mode: isOffline ? "Offline Home Tuition" : "Online Live",
+          address: isOffline ? homeAddress : "",
         }),
       });
 

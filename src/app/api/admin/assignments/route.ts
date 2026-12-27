@@ -1,15 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { isAdmin } from "@/lib/rateLimit";
 
-function isAuthorized(req: NextRequest): boolean {
-  const pinHeader = req.headers.get("x-admin-pin");
-  const validPin = process.env.ADMIN_PIN;
-  return Boolean(validPin && pinHeader && pinHeader === validPin);
-}
 
 // Add a new teacher assignment for a specific subject on a student lead
 export async function POST(req: NextRequest) {
-  if (!isAuthorized(req)) {
+  if (!(await isAdmin(req))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -58,7 +54,7 @@ export async function POST(req: NextRequest) {
 
 // Update demo_outcome, final_enrolled_at, or meet_link on an assignment
 export async function PATCH(req: NextRequest) {
-  if (!isAuthorized(req)) {
+  if (!(await isAdmin(req))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -66,6 +62,10 @@ export async function PATCH(req: NextRequest) {
     const { id, demo_outcome, meet_link, final_enrolled_at, demo_date } = await req.json();
     if (!id) {
       return NextResponse.json({ error: "Assignment ID required" }, { status: 400 });
+    }
+
+    if (demo_outcome !== undefined && !["Pending Demo", "Confirmed", "Not Confirmed"].includes(demo_outcome)) {
+      return NextResponse.json({ error: "Invalid demo outcome" }, { status: 400 });
     }
 
     const updates: Record<string, unknown> = {};
@@ -108,7 +108,7 @@ export async function PATCH(req: NextRequest) {
 
 // Remove an assignment
 export async function DELETE(req: NextRequest) {
-  if (!isAuthorized(req)) {
+  if (!(await isAdmin(req))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

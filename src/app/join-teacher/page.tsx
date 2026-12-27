@@ -89,15 +89,14 @@ export default function JoinTeacherPage() {
           name,
           phone,
           qualification,
-          experience: `${experience} [Slots: ${availableSlots.join(", ")}]`,
+          experience,
           classes: selectedClasses,
           subjects: selectedSubjects,
           medium,
-          city: siteConfig.enableOfflineTuition
-            ? teachingMode !== "Online Live Only" && teacherAddress.trim()
-              ? `${city} — ${teacherAddress.trim()} (${teachingMode})`
-              : `${city} (${teachingMode})`
-            : city,
+          city,
+          teaching_mode: teachingMode,
+          address: teachingMode !== "Online Live Only" ? teacherAddress : "",
+          available_slots: availableSlots,
         }),
       });
 

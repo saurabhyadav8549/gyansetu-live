@@ -1,14 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { isAdmin } from "@/lib/rateLimit";
 
-function isAuthorized(req: NextRequest): boolean {
-  const pinHeader = req.headers.get("x-admin-pin");
-  const validPin = process.env.ADMIN_PIN;
-  return Boolean(validPin && pinHeader && pinHeader === validPin);
-}
 
 export async function GET(req: NextRequest) {
-  if (!isAuthorized(req)) {
+  if (!(await isAdmin(req))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -28,13 +24,13 @@ export async function GET(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
-  if (!isAuthorized(req)) {
+  if (!(await isAdmin(req))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
     const { id, status } = await req.json();
-    if (!id || !status) {
+    if (!id || !["New", "Contacted", "Demo Scheduled", "Demo Ongoing", "Enrolled", "Closed"].includes(status)) {
       return NextResponse.json({ error: "Lead ID and status required" }, { status: 400 });
     }
 
@@ -56,7 +52,7 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  if (!isAuthorized(req)) {
+  if (!(await isAdmin(req))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

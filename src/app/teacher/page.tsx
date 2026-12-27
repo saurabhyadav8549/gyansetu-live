@@ -33,6 +33,8 @@ interface AssignmentItem {
     preferred_time: string;
     city: string;
     notes: string | null;
+    tuition_mode?: string | null;
+    address?: string | null;
   } | null;
 }
 
@@ -346,7 +348,8 @@ export default function TeacherPortalPage() {
 
                 {(st.city || st.notes) && (
                   <p className="text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-100 text-slate-700">
-                    <strong>Location & Mode:</strong> {st.city || "N/A"}
+                    <strong>Location & Mode:</strong> {st.city || "N/A"} • {st.tuition_mode || "Online Live"}
+                    {st.address ? ` • ${st.address}` : ""}
                     {st.notes ? ` • ${st.notes}` : ""}
                   </p>
                 )}

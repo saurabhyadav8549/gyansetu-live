@@ -1,17 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { clientKey, tooMany, hit } from "@/lib/rateLimit";
 
 export async function POST(req: NextRequest) {
   try {
+    const key = clientKey(req, "apply");
+    if (await tooMany(key, 10, 60)) {
+      return NextResponse.json({ error: "Too many requests. Please try again after some time." }, { status: 429 });
+    }
+    await hit(key);
+
     const body = await req.json();
-    const { name, phone, qualification, experience, subjects, classes, medium, city } = body;
+    const { name, phone, qualification, experience, subjects, classes, medium, city, teaching_mode, address, available_slots } = body;
 
     if (!name || !phone || !qualification || !experience || !city) {
       return NextResponse.json({ error: "Please fill all required fields." }, { status: 400 });
     }
 
     const cleanPhone = String(phone).replace(/\D/g, "");
-    if (cleanPhone.length !== 10) {
+    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
       return NextResponse.json({ error: "Please enter a valid 10-digit mobile number." }, { status: 400 });
     }
 
@@ -31,6 +38,9 @@ export async function POST(req: NextRequest) {
           classes,
           medium: String(medium || "Bilingual (English + Hindi)").trim(),
           city: String(city).trim(),
+          teaching_mode: String(teaching_mode || "Online Live Only").slice(0, 40),
+          address: String(address || "").trim().slice(0, 300) || null,
+          available_slots: Array.isArray(available_slots) ? available_slots.map(String).slice(0, 4) : [],
           status: "Pending",
         },
       ])

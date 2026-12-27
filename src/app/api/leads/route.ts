@@ -1,10 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { clientKey, tooMany, hit } from "@/lib/rateLimit";
 import { CreateLeadPayload } from "@/types/tuition";
 
 export async function POST(req: NextRequest) {
   try {
-    const body = (await req.json()) as CreateLeadPayload;
+    const key = clientKey(req, "lead");
+    if (await tooMany(key, 10, 60)) {
+      return NextResponse.json({ error: "Too many requests. Please try again after some time." }, { status: 429 });
+    }
+    await hit(key);
+
+    const body = (await req.json()) as CreateLeadPayload & { tuition_mode?: string; address?: string };
+    const tuition_mode = body.tuition_mode === "Offline Home Tuition" ? "Offline Home Tuition" : "Online Live";
+    const address = tuition_mode === "Offline Home Tuition" ? body.address?.trim().slice(0, 300) || null : null;
 
     // Input Validation
     const student_name = body.student_name?.trim();
@@ -17,7 +26,7 @@ export async function POST(req: NextRequest) {
     const city = body.city?.trim();
     const notes = body.notes?.trim() || null;
 
-    if (!student_name || !parent_phone || parent_phone.length < 10 || !student_class || !board || !medium || subjects.length === 0 || !city) {
+    if (!student_name || !parent_phone || !/^[6-9]\d{9}$/.test(parent_phone) || !student_class || !board || !medium || subjects.length === 0 || !city) {
       return NextResponse.json(
         { error: "Please fill all required fields and provide a valid 10-digit mobile number." },
         { status: 400 }
@@ -37,6 +46,8 @@ export async function POST(req: NextRequest) {
           preferred_time,
           city,
           notes,
+          tuition_mode,
+          address,
           status: "New",
         },
       ])
