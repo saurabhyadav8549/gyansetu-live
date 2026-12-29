@@ -29,14 +29,22 @@ export async function PATCH(req: NextRequest) {
   }
 
   try {
-    const { id, status } = await req.json();
-    if (!id || !["New", "Contacted", "Demo Scheduled", "Demo Ongoing", "Enrolled", "Closed"].includes(status)) {
-      return NextResponse.json({ error: "Lead ID and status required" }, { status: 400 });
+    const { id, status, follow_up_date, close_reason } = await req.json();
+    const updates: Record<string, unknown> = {};
+    if (["New", "Contacted", "Demo Scheduled", "Demo Ongoing", "Demo Done", "Fee Pending", "Enrolled", "Closed"].includes(status)) {
+      updates.status = status;
+      updates.close_reason = status === "Closed" ? String(close_reason || "Other").slice(0, 50) : null;
+    }
+    if (follow_up_date === null || /^\d{4}-\d{2}-\d{2}$/.test(follow_up_date || "")) {
+      updates.follow_up_date = follow_up_date;
+    }
+    if (!id || Object.keys(updates).length === 0) {
+      return NextResponse.json({ error: "Invalid update" }, { status: 400 });
     }
 
     const { data, error } = await supabaseAdmin
       .from("tuition_leads")
-      .update({ status })
+      .update(updates)
       .eq("id", id)
       .select("*, lead_assignments(*, teachers(id, name, phone))")
       .single();

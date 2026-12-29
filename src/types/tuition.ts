@@ -2,6 +2,8 @@ export type LeadStatus =
   | "New"
   | "Contacted"
   | "Demo Scheduled" | "Demo Ongoing"
+  | "Demo Done"
+  | "Fee Pending"
   | "Enrolled"
   | "Closed";
 
@@ -56,6 +58,8 @@ export interface TuitionLead {
   city: string;
   notes: string | null;
   status: LeadStatus;
+  follow_up_date?: string | null;
+  close_reason?: string | null;
   lead_assignments?: LeadAssignment[];
 }
 

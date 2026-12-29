@@ -28,6 +28,8 @@ const statusColors: Record<LeadStatus, string> = {
   Contacted: "bg-amber-100 text-amber-800 border-amber-200",
   "Demo Scheduled": "bg-purple-100 text-purple-800 border-purple-200",
   "Demo Ongoing": "bg-orange-100 text-orange-800 border-orange-200",
+  "Demo Done": "bg-cyan-100 text-cyan-800 border-cyan-200",
+  "Fee Pending": "bg-rose-100 text-rose-800 border-rose-200",
   Enrolled: "bg-emerald-100 text-emerald-800 border-emerald-200",
   Closed: "bg-slate-100 text-slate-600 border-slate-200",
 };
@@ -58,7 +60,7 @@ export default function AdminDashboard() {
   const [tutorSubTab, setTutorSubTab] = useState<"existing" | "pending">("existing");
 
   const [leads, setLeads] = useState<TuitionLead[]>([]);
-    const [studentTab, setStudentTab] = useState<"requests_scheduled" | "ongoing_demo" | "active_daily" | "closed">("requests_scheduled");
+    const [studentTab, setStudentTab] = useState<"requests_scheduled" | "ongoing_demo" | "active_daily" | "closed" | "followups">("requests_scheduled");
 const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [pinInputs, setPinInputs] = useState<Record<string, string>>({});
   const [meetInputs, setMeetInputs] = useState<Record<string, string>>({});
@@ -180,19 +182,45 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
   };
 
   const updateLeadStatus = async (id: string, status: string) => {
+    const extra: { close_reason?: string } = {};
+    if (status === "Closed") {
+      const reasons = ["Fee zyada", "Timing", "Teacher", "Net / Device", "No response", "Other"];
+      const answer = window.prompt("Close karne ka reason (number likhein):\n" + reasons.map((r, i) => `${i + 1}. ${r}`).join("\n"));
+      if (answer === null) return;
+      const reason = reasons[Number(answer) - 1];
+      if (!reason) {
+        alert("1 se 6 tak number likhein.");
+        return;
+      }
+      extra.close_reason = reason;
+    }
     const res = await fetch("/api/admin/leads", {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
         "x-admin-pin": pin,
       },
-      body: JSON.stringify({ id, status }),
+      body: JSON.stringify({ id, status, ...extra }),
     });
     if (res.ok) {
       const { lead } = await res.json();
       setLeads((prev) => prev.map((item) => (item.id === lead.id ? lead : item)));
     } else {
       alert("Status update nahi hua.");
+    }
+  };
+
+  const updateFollowUp = async (id: string, follow_up_date: string) => {
+    const res = await fetch("/api/admin/leads", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", "x-admin-pin": pin },
+      body: JSON.stringify({ id, follow_up_date: follow_up_date || null }),
+    });
+    if (res.ok) {
+      const { lead } = await res.json();
+      setLeads((prev) => prev.map((item) => (item.id === lead.id ? lead : item)));
+    } else {
+      alert("Follow-up date save nahi hui.");
     }
   };
 
@@ -549,7 +577,13 @@ return (
   const tabRequestsScheduled = (leads || []).filter((l) =>
     ["New", "Contacted", "Demo Scheduled"].includes(l.status)
   );
-  const tabOngoingDemo = (leads || []).filter((l) => l.status === "Demo Ongoing");
+  const tabOngoingDemo = (leads || []).filter((l) =>
+    ["Demo Ongoing", "Demo Done", "Fee Pending"].includes(l.status)
+  );
+  const todayLocal = new Date().toLocaleDateString("en-CA");
+  const tabFollowUps = (leads || []).filter(
+    (l) => l.status !== "Closed" && Boolean(l.follow_up_date) && String(l.follow_up_date) <= todayLocal
+  );
   const tabActiveDaily = (leads || []).filter((l) => l.status === "Enrolled");
 
   const tabClosed = (leads || []).filter((l) => l.status === "Closed");
@@ -561,6 +595,8 @@ return (
       ? tabOngoingDemo
       : studentTab === "active_daily"
       ? tabActiveDaily
+      : studentTab === "followups"
+      ? tabFollowUps
       : tabClosed;
 
   const filteredLeads = currentTabLeads.filter((lead) => {
@@ -685,7 +721,7 @@ return (
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            <span>🎯 Ongoing Demo</span>
+            <span>🎯 Demo &amp; Fee Pending</span>
             <span className="px-2 py-0.5 rounded-full text-[11px] bg-amber-100 text-amber-800">
               {tabOngoingDemo.length}
             </span>
@@ -715,6 +751,15 @@ return (
           }`}
         >
           Closed Requests ({tabClosed.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setStudentTab("followups")}
+          className={`ml-2 px-4 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
+            studentTab === "followups" ? "bg-rose-600 text-white border-rose-600" : "bg-white text-rose-700 border-rose-200"
+          }`}
+        >
+          📞 Aaj ke Follow-ups ({tabFollowUps.length})
         </button>
 
         {filteredLeads.map((lead) => {
@@ -757,6 +802,19 @@ return (
                           <strong>Requested:</strong> {formatDate(lead.created_at)}
                         </p>
 
+                        <label className="flex items-center gap-2 text-xs text-slate-600">
+                          <strong>Next Follow-up:</strong>
+                          <input
+                            type="date"
+                            value={lead.follow_up_date || ""}
+                            onChange={(e) => updateFollowUp(lead.id, e.target.value)}
+                            className="px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-800"
+                          />
+                        </label>
+                        {lead.status === "Closed" && lead.close_reason && (
+                          <p className="text-xs text-rose-700"><strong>Close Reason:</strong> {lead.close_reason}</p>
+                        )}
+
                         {lead.notes && (
                           <p className="text-xs text-slate-600 bg-slate-50 p-2 rounded-lg border border-slate-100 mt-1">
                             <strong>Parent Note:</strong> {lead.notes}
@@ -775,7 +833,7 @@ return (
                           <span>WhatsApp Parent</span>
                         </a>
 
-                        {lead.status !== "Demo Ongoing" && lead.status !== "Enrolled" && lead.status !== "Closed" && (
+                        {["New", "Contacted", "Demo Scheduled"].includes(lead.status) && (
                           <button
                             type="button"
                             onClick={() => updateLeadStatus(lead.id, "Demo Ongoing")}
@@ -785,7 +843,7 @@ return (
                           </button>
                         )}
 
-                        {lead.status === "Demo Ongoing" && (
+                        {["Demo Ongoing", "Demo Done", "Fee Pending"].includes(lead.status) && (
                           <button
                             type="button"
                             onClick={() => updateLeadStatus(lead.id, "Enrolled")}

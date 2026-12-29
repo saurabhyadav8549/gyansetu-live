@@ -71,11 +71,22 @@ export async function PATCH(req: NextRequest) {
       .update({ teacher_remarks: String(teacher_remarks || "").trim().slice(0, 500) })
       .eq("id", assignment_id)
       .eq("teacher_id", teacher.id)
-      .select("id, teacher_remarks")
+      .select("id, teacher_remarks, lead_id")
       .single();
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    if (data.teacher_remarks?.startsWith("Demo Done")) {
+      const { error: statusError } = await supabaseAdmin
+        .from("tuition_leads")
+        .update({ status: "Demo Done" })
+        .eq("id", data.lead_id)
+        .in("status", ["New", "Contacted", "Demo Scheduled", "Demo Ongoing"]);
+      if (statusError) {
+        return NextResponse.json({ error: statusError.message }, { status: 500 });
+      }
     }
 
     return NextResponse.json({ updated: data });

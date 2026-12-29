@@ -71,12 +71,5 @@ export const siteConfig = {
       "Business Studies",
       "Computer / Coding (Python, Java, C)"
   ],
-  leadStatuses: [
-    "New",
-    "Contacted",
-    "Demo Scheduled",
-    "Demo Ongoing",
-    "Enrolled",
-    "Closed",
-  ] as const,
+  leadStatuses: ["New", "Contacted", "Demo Scheduled", "Demo Ongoing", "Demo Done", "Fee Pending", "Enrolled", "Closed"] as const,
 };
