@@ -18,6 +18,11 @@ export async function tooMany(key: string, max: number, minutes: number) {
 
 export async function hit(key: string) {
   await supabaseAdmin.from("rate_limits").insert({ key });
+  // Kabhi-kabhi 1 din se purani entries saaf karo
+  if (Math.random() < 0.02) {
+    const cutoff = new Date(Date.now() - 24 * 60 * 60000).toISOString();
+    await supabaseAdmin.from("rate_limits").delete().lt("created_at", cutoff);
+  }
 }
 
 export async function isAdmin(req: NextRequest) {

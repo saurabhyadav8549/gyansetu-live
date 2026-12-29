@@ -5,8 +5,13 @@ import { isAdmin } from "@/lib/rateLimit";
 
 export async function GET(req: NextRequest) {
   if (!(await isAdmin(req))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const { data, error } = await supabaseAdmin.from("teachers").select("*").order("created_at", { ascending: false });
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  const data: unknown[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data: page, error } = await supabaseAdmin.from("teachers").select("*").order("created_at", { ascending: false }).order("id").range(from, from + 999);
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    data.push(...page);
+    if (page.length < 1000) break;
+  }
   return NextResponse.json({ teachers: data }, { headers: { "Cache-Control": "no-store, max-age=0" } });
 }
 

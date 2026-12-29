@@ -8,13 +8,24 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { data, error } = await supabaseAdmin
-    .from("tuition_leads")
-    .select("*, lead_assignments(*, teachers(id, name, phone))")
-    .order("created_at", { ascending: false });
+  // Supabase ek query mein 1000 rows tak deta hai, isliye hisson mein laate hain
+  const id = new URL(req.url).searchParams.get("id");
+  const data: unknown[] = [];
+  for (let from = 0; ; from += 1000) {
+    let query = supabaseAdmin
+      .from("tuition_leads")
+      .select("*, lead_assignments(*, teachers(id, name, phone))")
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, from + 999);
+    if (id) query = query.eq("id", id);
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    const { data: page, error } = await query;
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+    data.push(...page);
+    if (page.length < 1000) break;
   }
 
   return NextResponse.json(

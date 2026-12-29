@@ -73,6 +73,8 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [visibleCount, setVisibleCount] = useState(50);
+  useEffect(() => setVisibleCount(50), [studentTab, searchQuery]);
   const [statusFilter, setStatusFilter] = useState<string>("All");
 
   const serverPins = useRef<Record<string, string>>({});
@@ -238,6 +240,30 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
   };
 
   // Add Subject-Wise Teacher Assignment
+  const refreshLead = async (leadId: string | undefined) => {
+    if (!leadId) return fetchAllData(pin);
+    const res = await fetch("/api/admin/leads?id=" + leadId, {
+      headers: { "x-admin-pin": pin },
+      cache: "no-store",
+    }).catch(() => null);
+    if (!res?.ok) {
+      alert("Save ho gaya, par screen update nahi hui. Page refresh karein.");
+      return;
+    }
+    const lead: TuitionLead | undefined = (await res.json()).leads?.[0];
+    if (!lead) return;
+    setLeads((prev) => prev.map((item) => (item.id === lead.id ? lead : item)));
+    const links: Record<string, string> = {};
+    (lead.lead_assignments || []).forEach((a) => {
+      links[a.id] = a.meet_link || "";
+    });
+    Object.assign(serverMeets.current, links);
+    setMeetInputs((prev) => ({ ...links, ...prev }));
+  };
+
+  const leadIdOf = (assignmentId: string) =>
+    leads.find((l) => l.lead_assignments?.some((a) => a.id === assignmentId))?.id;
+
   const handleAddAssignment = async (leadId: string) => {
     const teacherId = newAssignTeacher[leadId];
     const subject = newAssignSubject[leadId] || "Mathematics";
@@ -264,7 +290,7 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
 
     if (res.ok) {
       setNewAssignTeacher((prev) => ({ ...prev, [leadId]: "" }));
-      fetchAllData(pin);
+      await refreshLead(leadId);
     } else {
       const err = await res.json();
       alert(err.error || "Failed to assign tutor");
@@ -286,7 +312,7 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
     });
 
     if (res.ok) {
-      fetchAllData(pin);
+      await refreshLead(leadIdOf(assignmentId));
     } else {
       alert("Failed to update demo/class details");
     }
@@ -300,7 +326,7 @@ const [teachers, setTeachers] = useState<Teacher[]>([]);
       headers: { "x-admin-pin": pin },
     });
     if (res.ok) {
-      fetchAllData(pin);
+      await refreshLead(leadIdOf(assignmentId));
     } else {
       alert("Assignment remove nahi hua.");
     }
@@ -762,7 +788,7 @@ return (
           📞 Aaj ke Follow-ups ({tabFollowUps.length})
         </button>
 
-        {filteredLeads.map((lead) => {
+        {filteredLeads.slice(0, visibleCount).map((lead) => {
                 const assignments = lead.lead_assignments || [];
 
                 return (
@@ -1093,6 +1119,15 @@ return (
                   </div>
                 );
               })}
+        {filteredLeads.length > visibleCount && (
+          <button
+            type="button"
+            onClick={() => setVisibleCount((c) => c + 50)}
+            className="w-full py-3 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold cursor-pointer"
+          >
+            Aur 50 dikhayein ({filteredLeads.length - visibleCount} baaki)
+          </button>
+        )}
             </div>
           </div>
         )}
